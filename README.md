@@ -1,0 +1,52 @@
+# Studio.Kambli
+
+Games and experiments by Angad Kambli and friends: https://studio.angadkambli.com
+
+A static page. Every game opens on its own site; this repository holds only the hub.
+
+## Build
+
+Node 20 or later and no dependencies: there is no `package.json` and nothing to install.
+
+    node build.mjs
+
+This writes the site to `dist/`. The build checks the copy in `src/data.js` (lengths, link counts, credit roles) and stops on a problem. It also notes clips that are named but missing, and prints the size budgets.
+
+Any static file server can show `dist/` locally. `dist/_headers` only takes effect on Cloudflare Pages.
+
+## Cloudflare Pages
+
+| Setting | Value |
+| --- | --- |
+| Build command | `node build.mjs` |
+| Build output directory | `dist` |
+| Environment variable | `NODE_VERSION` = `22` (`.node-version` says the same) |
+
+`dist/_headers` sets the Content-Security-Policy and the other security headers. It also gives a year of caching to the content-hashed folders.
+
+Cloudflare Web Analytics: when it is turned on for the Pages project, Cloudflare adds its beacon script to each page at the edge. The beacon is not in this repository, and the CSP allows exactly it: `script-src https://static.cloudflareinsights.com` and `connect-src https://cloudflareinsights.com`. Keep those two entries. The page itself loads nothing from any other origin.
+
+## Content
+
+Everything on the page comes from `src/data.js`: the games in shelf order, the experiments, the filters and the footer links. The build writes `/` and one page per game at `/<id>/`. Each game page has that game featured, and its own title, description and share image.
+
+- **Art.** `art` names files in `public/art/` as `<name>-<width>.<ext>`. The build offers every width in `srcset`. Pixel art (`pixel: true`) stays lossless PNG.
+- **Molotov Madness `live` flag.** With `live: true` the game shows Play. If https://molotovmadness.angadkambli.com stops serving the game, set it to `false`: the trailer becomes the main button, and the `offline` copy and share image are used. Both share images are already rendered.
+- **Clips.** To add a clip:
+  1. Put a short, silent loop at `public/clips/<name>.mp4` (H.264). Add `<name>.webm` as well if it is smaller.
+  2. Set `clip: "<name>"` on the game.
+
+  The build hashes the clip and warns above 600 KB. A clip plays only while a mouse rests on the box, or while keyboard or gamepad focus is on it, and only one at a time. It never plays on touch screens, with reduced motion or with data saver on. Without the file, the still image shows.
+
+## Share images and icons
+
+`public/og/*.png` (1200 x 630) and the favicons are rendered ahead of time and committed, so the Pages build needs no browser. After changing a game's art, title, player count or share line, run:
+
+    node tools/render.mjs
+
+This needs Node 22 or later and Chrome. Set `CHROME_PATH` if Chrome is not in its default Windows location. Each share image is kept under 300 KB.
+
+## Fonts and art
+
+- Dela Gothic One and Martian Mono are self-hosted WOFF2 subsets under the SIL Open Font License 1.1. The licence texts are in `public/fonts/` and are served at `/licences/`.
+- The art in `public/art/` and `public/og/` comes from the games themselves and belongs to their makers. It is here to show the games.

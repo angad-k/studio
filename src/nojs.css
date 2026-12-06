@@ -1,0 +1,14 @@
+/* Loaded only when scripting is off (a <noscript> link), so the page with scripts never shifts.
+   Lost without scripts (spec 3.6): filters, the legend, clips, arrow keys and the gamepad.
+   Phones get a single column of full entries instead of the stack, since a band cannot open. */
+.needs-js { display: none !important; }
+
+@media (max-width: 720px) {
+  .feat { display: block; }
+  .entry.is-feat { display: none; }
+  .entry { margin-bottom: 40px; }
+  .entry:not(.is-open) .entry__body, .entry__body { display: grid; margin-top: 0; }
+  .band { display: none !important; }
+  .shelf__grid::after { display: none; }
+  .shelf__head h2 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; font-size: 2rem; }
+}

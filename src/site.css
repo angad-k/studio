@@ -1,0 +1,310 @@
+/* Studio.Kambli. One light theme by decision: concrete, ink and white labels; the colour comes from the games.
+   Spec: design/DIRECTIVES.md, with the owner decisions of 7 December 2026 (flat boxes, no blinking dot). */
+
+@font-face { font-family: "Dela Gothic One"; src: url("/fonts/dela-gothic-one.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("/fonts/martian-mono.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-style: normal; font-display: swap; }
+/* Local fallbacks sized to the web fonts, so the swap does not move the layout: Martian Mono at 80% width
+   advances 0.62em; Dela Gothic One sets 8.3% wider than Arial Black. */
+@font-face { font-family: "Dela Fallback"; src: local("Arial Black"), local("Arial-Black"); size-adjust: 108.3%; ascent-override: 107.1%; descent-override: 26.6%; line-gap-override: 0%; }
+@font-face { font-family: "Mono Fallback C"; src: local("Consolas"); size-adjust: 112.8%; ascent-override: 88.7%; descent-override: 17.7%; line-gap-override: 0%; }
+@font-face { font-family: "Mono Fallback M"; src: local("Menlo Regular"), local("Menlo-Regular"); size-adjust: 103%; ascent-override: 97.1%; descent-override: 19.4%; line-gap-override: 0%; }
+@font-face { font-family: "Mono Fallback D"; src: local("DejaVu Sans Mono"), local("DejaVuSansMono"); size-adjust: 103%; ascent-override: 97.1%; descent-override: 19.4%; line-gap-override: 0%; }
+@font-face { font-family: "Mono Fallback R"; src: local("Droid Sans Mono"), local("DroidSansMono"), local("Courier New"), local("CourierNewPSMT"); size-adjust: 103.3%; ascent-override: 96.8%; descent-override: 19.4%; line-gap-override: 0%; }
+
+:root {
+  /* the seven frame tokens (spec 1.2); per-game colours are generated from the data */
+  --page: #D6D5CF;
+  --label: #FAFAF6;
+  --ink: #141414;
+  --ink-soft: #4A4944;
+  --on-ink-soft: #B9B7AE;
+  --signal: #FF3B1F;
+  --manila: #EDCB86;
+  --display: "Dela Gothic One", "Dela Fallback", "Arial Black", Impact, sans-serif;
+  --mono: "Martian Mono", "Mono Fallback C", "Mono Fallback M", "Mono Fallback D", "Mono Fallback R", ui-monospace, monospace;
+  --gutter: 48px;
+  --pad: max(var(--gutter), (100% - 1344px) / 2);
+  --t-pitch: 0.90625rem;
+  --t-body: 0.78125rem;
+  --t-meta: 0.71875rem;
+  --t-micro: 0.6875rem;
+  --t-link: 0.75rem;
+  color-scheme: light;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 var(--t-body)/1.5 var(--mono); font-stretch: 80%; }
+h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; text-wrap: balance; }
+a { color: inherit; }
+img, picture { display: block; max-width: 100%; }
+img { height: auto; }
+button { margin: 0; font: inherit; color: inherit; cursor: pointer; }
+kbd { font: inherit; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; }
+.vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 8px; top: -200px; z-index: 10; padding: 14px 18px; background: var(--label); border: 3px solid var(--ink); font: 400 1rem/1 var(--display); text-decoration: none; }
+.skip:focus { top: 8px; }
+
+/* ---- wordmark: "Studio", a drawn ink dot, "Kambli". Nothing after it, nothing blinks. ---- */
+.wm { font: 400 var(--wm, 3.375rem)/1 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
+.wm a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.dot { display: inline-block; width: 0.2em; height: 0.2em; margin: 0 0.045em; background: currentColor; }
+
+/* ---- header ---- */
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 40px; padding: 20px var(--pad) 18px; border-bottom: 4px solid var(--ink); }
+.top__line { max-width: 44ch; }
+.top__nav { display: flex; gap: 28px; }
+.top__nav a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: 400 1.0625rem/1 var(--display); text-decoration: none; }
+.top__nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.top__nav span { position: relative; top: -0.45em; font: 500 var(--t-meta)/1 var(--mono); font-stretch: 80%; color: var(--ink-soft); }
+
+/* ---- boxes: a plain rectangle, the art inside a 4px ink border, standing on a board ---- */
+.box { position: relative; display: block; border: 4px solid var(--ink); background: var(--ink); color: inherit; text-decoration: none; }
+.box img { width: 100%; }
+.sticker { position: absolute; left: 0; top: 0; z-index: 2; padding: 6px 10px; background: var(--ink); color: var(--label); font: 600 var(--t-micro)/1 var(--mono); font-stretch: 80%; }
+/* a clip sits over the still, invisible until its first frame plays; then it cuts in, with no fade */
+.clip { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+.clipbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: none; height: 6px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.clipbar i { display: block; height: 100%; background: var(--signal); transform-origin: 0 50%; transform: scaleX(0); }
+.is-playing .clip { opacity: 1; }
+.is-playing .clipbar { display: block; }
+
+/* ---- buttons and links ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border: 3px solid var(--ink); background: var(--ink); color: var(--label); font: 400 1rem/1 var(--display); text-decoration: none; white-space: nowrap; }
+.btn:active { transform: translateY(2px); }
+.btn--ghost { background: transparent; color: var(--ink); }
+.btn--big { max-width: 100%; min-height: 64px; padding: 10px 30px; gap: 14px; font-size: 1.375rem; line-height: 1.1; white-space: normal; text-wrap: balance; }
+.btn--small { min-height: 44px; padding: 0 16px; font-size: 0.875rem; }
+.ico { flex: none; width: 12px; height: 12px; fill: currentColor; }
+.btn--big .ico { width: 16px; height: 16px; }
+.ico--out { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 2; }
+.btn .ico--out { width: 11px; height: 11px; }
+.btn--big .ico--out { width: 14px; height: 14px; }
+.link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font: 500 var(--t-link)/1.2 var(--mono); font-stretch: 80%; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.link:hover, .link:focus-visible { text-decoration-thickness: 3px; }
+.key { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border: 2px solid var(--ink); background: var(--label); color: var(--ink); font: 500 var(--t-micro)/1 var(--mono); font-stretch: 80%; }
+.key svg { width: 10px; height: 10px; fill: currentColor; }
+
+/* ---- credits: role column, then names; a name never breaks inside itself ---- */
+.credits { display: grid; gap: 3px; font-size: var(--t-meta); line-height: 1.5; }
+/* the role column is the width of "Playtesting": 11 characters of 0.62em, 78 px at desktop size.
+   Where a list's longest name could not fit beside it (narrow columns at 320 px), its roles go above the names:
+   the build adds those container queries, one per name length, since mono text has a known width. */
+.credits { container-type: inline-size; }
+.credits div { display: grid; grid-template-columns: 6.82em minmax(0, 1fr); column-gap: 10px; }
+.credits dt { color: var(--ink-soft); }
+.name { white-space: nowrap; }
+
+/* ---- featured: the box on the top shelf, the back of the box beside it ---- */
+.feat { padding: 30px var(--pad) 0; border-bottom: 8px solid var(--ink); }
+.feat__game { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); column-gap: 52px; align-items: end; scroll-margin: 96px; }
+.feat__info { display: flex; flex-direction: column; padding-bottom: 26px; container-type: inline-size; }
+/* 66 px, or less where the info column is too narrow for the longest one-word name (901 to 1250 px) */
+.feat__title { font-size: min(4.125rem, 14cqi); }
+.feat__pitch { margin-top: 12px; max-width: 47ch; font-size: var(--t-pitch); line-height: 1.6; }
+.back { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.back img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--ink); background: var(--ink); }
+.back figcaption { margin-top: 6px; font-size: var(--t-micro); line-height: 1.4; }
+.back b { display: block; font-weight: 700; }
+.feat__tags { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 16px; font-size: var(--t-meta); }
+.feat__tags li:first-child { font-weight: 700; }
+.feat__tags li:not(:last-child)::after { content: "/" / ""; margin-left: 8px; font-weight: 400; color: var(--ink-soft); }
+.feat .credits { margin-top: 10px; }
+.feat__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 20px; }
+.feat__links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.hint { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-meta); color: var(--ink-soft); }
+@media (hover: none) { .hint { display: none; } }
+
+/* ---- shelf head: name, filter, legend ---- */
+.shelf { padding: 0 var(--pad); overflow-x: clip; }
+.shelf__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 20px 0 22px; }
+.shelf__head h2 { font-size: 2.5rem; }
+.filters { display: flex; padding-left: 3px; }
+.seg { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-left: -3px; padding: 0 18px; border: 3px solid var(--ink); background: transparent; font: 500 var(--t-body)/1 var(--mono); font-stretch: 80%; white-space: nowrap; }
+.seg__n { font-weight: 400; color: var(--ink-soft); }
+.seg[aria-pressed="true"] { background: var(--ink); color: var(--label); }
+.seg[aria-pressed="true"] .seg__n { color: var(--on-ink-soft); }
+.seg:focus-visible { z-index: 1; }
+.seg__short { display: none; }
+.legend { display: flex; margin-left: auto; font-size: var(--t-meta); color: var(--ink-soft); }
+.legend__set { display: inline-flex; align-items: center; gap: 18px; }
+.legend__set > span { display: inline-flex; align-items: center; gap: 5px; }
+/* keyboard glyphs by default; pad glyphs once a gamepad is in use */
+.for-pad, [data-input="gamepad"] .for-keys { display: none; }
+[data-input="gamepad"] .for-pad { display: inline-flex; }
+
+/* ---- the shelf: one continuous 8px board per row, boxes on it, labels hanging under it (subgrid) ---- */
+.shelf__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; row-gap: 0; }
+.entry { grid-row: span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 52px; }
+.entry.is-feat { display: none; }
+.entry__body { grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; scroll-margin: 96px; }
+.entry__body::before { content: ""; grid-row: 2; height: 8px; margin-inline: -100vw; background: var(--ink); pointer-events: none; }
+.stand { grid-row: 1; align-self: end; }
+.label { grid-row: 3; display: flex; flex-direction: column; gap: 9px; padding: 14px 16px 10px; background: var(--label); border: 2px solid var(--ink); border-top: 0; }
+.label__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.label__title { font-size: 1.375rem; line-height: 1.1; }
+.label__players { font-size: var(--t-meta); font-weight: 700; white-space: nowrap; }
+.label__tags { font-size: var(--t-meta); color: var(--ink-soft); }
+.label__actions { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; margin-top: auto; padding-top: 6px; }
+.label__links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.label :focus-visible { outline: 3px solid var(--label); outline-offset: 3px; }
+.band { display: none; }
+
+/* ---- active state: hover (mouse), keyboard focus, or gamepad focus. The label inverts, Play turns signal. ---- */
+@media (hover: hover) {
+  .entry__body:hover .label { background: var(--ink); color: var(--label); }
+  .entry__body:hover :is(.label__tags, .credits dt) { color: var(--on-ink-soft); }
+  :is(.entry__body, .feat__game):hover .btn:not(.btn--ghost) { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+  .entry__body:hover .btn--ghost { border-color: var(--label); color: var(--label); }
+  .feat__game:hover .btn--ghost, .file:hover .btn--ghost, .btn--ghost:hover { background: var(--ink); color: var(--label); }
+  .entry__body:hover .btn--ghost:hover { background: transparent; }
+}
+:is(.entry__body:has(:focus-visible), [data-input="gamepad"] .entry__body:has(:focus)) .label { background: var(--ink); color: var(--label); }
+:is(.entry__body:has(:focus-visible), [data-input="gamepad"] .entry__body:has(:focus)) :is(.label__tags, .credits dt) { color: var(--on-ink-soft); }
+:is(.entry__body, .feat__game):is(:has(:focus-visible), [data-input="gamepad"] :has(:focus)) .btn:not(.btn--ghost) { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+:is(.entry__body:has(:focus-visible), [data-input="gamepad"] .entry__body:has(:focus)) .btn--ghost { border-color: var(--label); color: var(--label); }
+:is(.feat__game, .file):is(:has(:focus-visible), [data-input="gamepad"] :has(:focus)) .btn--ghost { background: var(--ink); color: var(--label); }
+/* the ring: 4px ink, 8px out from the whole entry; never shown for a mouse click */
+:is(.entry__body, .feat__game):has(:focus-visible),
+[data-input="gamepad"] :is(.entry__body, .feat__game):has(:focus) { outline: 4px solid var(--ink); outline-offset: 8px; }
+[data-input="gamepad"] .label :focus { outline: 3px solid var(--label); outline-offset: 3px; }
+
+/* ---- experiments: a manila folder of files. No depth, no clips. ---- */
+.folder { padding: 84px var(--pad) 0; }
+.folder__tab { position: relative; z-index: 1; display: inline-flex; align-items: baseline; gap: 14px; margin-bottom: -4px; padding: 14px 18px 12px 24px; background: var(--manila); border: 0 solid var(--ink); border-width: 4px 0 0 4px; }
+.folder__tab::after { content: ""; position: absolute; left: 100%; top: -4px; bottom: 0; aspect-ratio: 1; background: var(--manila); border: 0 solid var(--ink); border-width: 4px 5.6px 0 0; transform-origin: 0 100%; transform: skewX(45deg); }
+.folder__tab h2 { position: relative; z-index: 1; font-size: 2rem; }
+.folder__count { position: relative; z-index: 1; font-size: var(--t-meta); color: var(--ink-soft); }
+.folder__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--manila); border: 4px solid var(--ink); }
+.file { display: grid; grid-template-columns: 172px minmax(0, 1fr); align-items: start; gap: 20px; padding: 24px; border-bottom: 2px solid var(--ink); scroll-margin: 96px; }
+.file:nth-child(odd) { border-right: 2px solid var(--ink); }
+.file:last-child, .file:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+.file__art a { display: block; }
+.file__art img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--ink); background: var(--ink); }
+.file__text { display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 100%; }
+.file__name { font-size: 1.25rem; line-height: 1.15; }
+.file__path { font-size: var(--t-micro); color: var(--ink-soft); overflow-wrap: anywhere; }
+.file__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: auto; padding-top: 4px; }
+.file:has(:focus-visible), [data-input="gamepad"] .file:has(:focus) { outline: 4px solid var(--ink); outline-offset: -8px; }
+
+/* ---- footer: the bottom shelf ---- */
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; margin-top: 92px; padding: 30px var(--pad) 40px; border-top: 8px solid var(--ink); }
+.foot .wm { --wm: 2.125rem; }
+.foot__note { max-width: 60ch; margin-top: 12px; font-size: var(--t-meta); color: var(--ink-soft); }
+.foot__main .link { margin-top: 2px; }
+.foot__links { display: flex; flex-wrap: wrap; padding: 0 3px 3px 0; }
+.foot__links a { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 64px; margin: 0 -3px -3px 0; padding: 8px 22px; border: 3px solid var(--ink); text-decoration: none; }
+.foot__links b { font: 400 1.0625rem/1 var(--display); }
+.foot__links span { font-size: var(--t-micro); color: var(--ink-soft); }
+.foot__links a:focus-visible { z-index: 1; }
+@media (hover: hover) {
+  .foot__links a:hover { background: var(--ink); color: var(--label); }
+  .foot__links a:hover span { color: var(--on-ink-soft); }
+  .seg:hover:not([aria-pressed="true"]) { background: var(--label); }
+}
+
+/* ---- 404 ---- */
+.lost { padding: 56px var(--pad) 0; }
+.lost h2 { font-size: 2.5rem; }
+.lost p { max-width: 52ch; margin: 14px 0 24px; font-size: var(--t-pitch); line-height: 1.6; }
+
+/* ---- 901 to 1100: two columns, no legend ---- */
+@media (max-width: 1100px) {
+  :root { --gutter: 32px; }
+  .shelf__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .legend { display: none; }
+}
+
+/* ---- 721 to 900: the featured box stacks over its back; the folder is one column ---- */
+@media (max-width: 900px) {
+  .top { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; row-gap: 2px; }
+  .top .wm { grid-column: 1 / -1; }
+  .top__line { grid-row: 2; grid-column: 1; max-width: 60ch; }
+  .top__nav { grid-row: 2; grid-column: 2; }
+  .feat { border-bottom-width: 4px; }
+  .feat__game { grid-template-columns: minmax(0, 1fr); }
+  .feat__info { margin-inline: calc(var(--pad) * -1); padding: 16px var(--pad) 24px; border-top: 8px solid var(--ink); }
+  .folder__body { grid-template-columns: minmax(0, 1fr); }
+  .file:nth-child(odd) { border-right: 0; }
+  .file:nth-last-child(2):nth-child(odd) { border-bottom: 2px solid var(--ink); }
+}
+
+/* ---- 720 and below: the phone stack (spec 2.6). Bands for every game; the open one shows its full entry. ---- */
+@media (max-width: 720px) {
+  :root { --gutter: 16px; --t-pitch: 0.875rem; --t-body: 0.84375rem; --t-meta: 0.78125rem; --t-micro: 0.75rem; --t-link: 0.8125rem; }
+  .top { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px var(--pad) 14px; }
+  .top .wm { --wm: 1.9375rem; }
+  .top__nav { display: none; }
+
+  /* featured box as drawn for phones; shown only without JavaScript (nojs.css), where the stack is off */
+  .feat { display: none; padding-top: 16px; }
+  .feat__title { font-size: 2.375rem; }
+  .feat__pitch { margin-top: 8px; }
+  .feat__actions { order: 3; margin-top: 14px; }
+  .feat__actions .btn { flex: 1 1 100%; min-height: 60px; }
+  .back { order: 4; gap: 8px; margin-top: 18px; }
+  .feat__tags { order: 5; }
+  .feat .credits { order: 6; }
+  .hint { display: none; }
+
+  .shelf__head { padding: 14px 0 16px; }
+  .shelf__head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .filters { width: 100%; }
+  .seg { flex: 1 1 auto; min-width: 0; padding: 0 8px; }
+  .seg__long { display: none; }
+  .seg__short { display: inline; }
+
+  .shelf__grid { display: block; }
+  .shelf__grid::after { content: ""; display: block; height: 8px; margin: -4px -100vw 0; background: var(--ink); }
+  .entry, .entry.is-feat { display: block; margin: 0; }
+  .entry__body { display: grid; grid-template-rows: auto auto auto; margin-top: -4px; }
+  .entry:not(.is-open) .entry__body { display: none; }
+  .label__actions { grid-template-columns: minmax(0, 1fr); }
+  .label .btn { width: 100%; min-height: 52px; }
+  .entry.is-feat .label .btn:not(.btn--ghost) { min-height: 60px; font-size: 1.375rem; }
+
+  /* 56 px tall at rest; a name that needs two lines at a large text size makes the band grow, never clip */
+  .band { display: grid; grid-template-columns: minmax(0, 1fr) 52px; min-height: 56px; margin-top: -4px; border: 4px solid var(--ink); background: var(--band); color: var(--on-band); scroll-margin: 96px; container-type: inline-size; }
+  .entry.is-open .band { display: none; }
+  .entry.is-open + .entry .band { margin-top: -2px; }
+  .band__open { display: flex; align-items: center; min-width: 0; margin: -4px 0 -4px -4px; padding: 4px 0 4px 4px; border: 0; background: none; color: inherit; text-align: left; }
+  .band__slice { position: relative; flex: none; align-self: stretch; width: 72px; min-height: 48px; border-right: 4px solid var(--ink); background: var(--ink); }
+  .band__slice img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .band__slice .px { image-rendering: pixelated; }
+  /* display 21, eased down on narrow phones so the longest single word (SKYBONK!, about 6.8em) never breaks */
+  .band__name { flex: 1 1 auto; min-width: 0; padding: 0 8px 0 14px; font: 400 max(0.875rem, min(1.3125rem, 16.4cqi - 34.75px))/1.05 var(--display); overflow-wrap: break-word; }
+  .band__chip { flex: none; margin-right: 10px; padding: 5px 7px; border: 2px solid var(--ink); background: var(--label); color: var(--ink); font: 600 var(--t-micro)/1 var(--mono); font-stretch: 80%; white-space: nowrap; }
+  .band__go { display: grid; place-items: center; margin: -4px -4px -4px 0; background: var(--ink); color: var(--label); }
+  .band__go .ico { width: 14px; height: 14px; }
+  .band__go .ico--out { width: 13px; height: 13px; }
+  .band__open:focus-visible { outline: none; }
+  .band:has(.band__open:focus-visible), [data-input="gamepad"] .band:has(.band__open:focus) { position: relative; z-index: 1; outline: 4px solid var(--ink); outline-offset: 4px; }
+  .band__go:focus-visible, [data-input="gamepad"] .band__go:focus { outline: 3px solid var(--label); outline-offset: -10px; }
+
+  .folder { padding-top: 64px; }
+  .folder__tab h2 { font-size: 1.625rem; }
+  .folder__count { display: none; }
+  .file { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 16px; }
+  .foot { grid-template-columns: minmax(0, 1fr); margin-top: 64px; }
+  .foot__links a { flex: 1 1 100%; }
+  .lost h2 { font-size: 2rem; }
+}
+
+/* narrow phones: a smaller slice and chip so no word has to break; files put their thumbnail on top */
+@media (max-width: 360px) {
+  .band__slice { width: 56px; }
+  .band__name { padding-left: 10px; font-size: max(0.875rem, min(1.3125rem, 16.4cqi - 31.6px)); }
+  .band__chip { margin-right: 8px; padding: 4px 5px; }
+  .file { grid-template-columns: minmax(0, 1fr); }
+  .file__art { width: 104px; }
+  .folder__tab { padding: 12px 14px 10px 18px; }
+  .folder__tab h2 { font-size: 1.375rem; }
+}
+
+@media (forced-colors: active) {
+  .entry__body::before, .shelf__grid::after, .dot { forced-color-adjust: none; background: CanvasText; }
+}

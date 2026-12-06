@@ -1,0 +1,7 @@
+# design inputs: mockups, source art and prep tools stay local (spec 9.2)
+/design/
+# build output
+/dist/
+node_modules/
+.DS_Store
+Thumbs.db

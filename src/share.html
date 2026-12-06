@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Studio.Kambli share image</title>
+<!-- Rendered locally by tools/render.mjs into public/og/*.png (1200 x 630). Never served. Spec 4.2, with flat boxes. -->
+<style>
+  @font-face { font-family: "Dela Gothic One"; src: url("{{fontDisplay}}") format("woff2"); }
+  @font-face { font-family: "Martian Mono"; src: url("{{fontMono}}") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; }
+  :root { --page: #D6D5CF; --label: #FAFAF6; --ink: #141414; --display: "Dela Gothic One", sans-serif; --mono: "Martian Mono", monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--page); color: var(--ink); }
+  body { font: 400 16px/1.4 var(--mono); font-stretch: 80%; }
+  .card { position: relative; width: 1200px; height: 630px; overflow: hidden; }
+  /* the board: 10 px, full width, top at y 462. Nothing else comes within 40 px of an edge. */
+  .board { position: absolute; left: 0; right: 0; top: 462px; height: 10px; background: var(--ink); }
+  .box { background: var(--ink); border: 5px solid var(--ink); }
+  .box img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .wm { font: 400 66px/1.02 var(--display); letter-spacing: -0.01em; white-space: nowrap; }
+  .dot { display: inline-block; width: 0.2em; height: 0.2em; margin: 0 0.045em; background: currentColor; }
+
+  /* one game: its box on the board, the label hanging under it, the studio's name beside it */
+  .g-box { position: absolute; left: 56px; bottom: 168px; width: 716px; }
+  .g-box img { height: auto; }
+  .g-label { position: absolute; left: 56px; top: 472px; width: 716px; height: 116px; padding: 14px 20px 0; background: var(--label); border: 3px solid var(--ink); border-top: 0; }
+  .g-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .g-head h1 { font: 400 46px/1.05 var(--display); white-space: nowrap; }
+  .g-players { font-size: 17px; font-weight: 700; white-space: nowrap; }
+  .g-line { margin-top: 8px; font-size: 18px; line-height: 1.3; white-space: nowrap; }
+  .g-side { position: absolute; left: 820px; right: 40px; bottom: 182px; }
+  .g-under { position: absolute; left: 820px; right: 40px; top: 486px; font-size: 16px; line-height: 1.45; white-space: nowrap; }
+  .g-under b { display: block; margin-bottom: 8px; font: 400 24px/1.15 var(--display); }
+
+  /* the studio: the wordmark, five boxes on the board, the counts under it */
+  .s-wm { position: absolute; left: 52px; top: 40px; font-size: 128px; line-height: 1; letter-spacing: -0.02em; }
+  .s-row { position: absolute; left: 56px; right: 56px; bottom: 168px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 22px; align-items: end; }
+  .s-row .box { border-width: 4px; }
+  .s-row .box img { height: auto; aspect-ratio: 4 / 3; }
+  .s-under { position: absolute; left: 56px; right: 56px; top: 494px; display: flex; align-items: baseline; justify-content: space-between; gap: 32px; }
+  .s-under p { max-width: 30ch; font-size: 21px; line-height: 1.4; }
+  .s-under b { font: 400 26px/1 var(--display); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="card">{{card}}</div>
+</body>
+</html>
