@@ -42,7 +42,10 @@
   const go = (el) => {
     if (!el) return;
     el.focus({ preventScroll: true, focusVisible: true });
-    boxOf(el).scrollIntoView({ block: "nearest" });
+    const box = boxOf(el);
+    // the featured game opens the page: going back to it shows the header too, not a page cut off at the top
+    if (box.matches(".feat__game")) scrollTo(0, 0);
+    else box.scrollIntoView({ block: "nearest" });
   };
   // Left and Right walk document order. Up and Down take the next row and, in it, the box whose centre
   // is nearest. Going down into another section lands on its first stop (the last row to the first file).

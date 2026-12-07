@@ -177,7 +177,7 @@ function primary(g, id, big) {
 }
 
 // `home` prefixes the section links on pages that have no shelf of their own (the 404).
-const header = (home = "") => `<header class="top"><h1 class="wm">${wordmark}</h1><p class="top__line">${esc(site.line)}</p><nav class="top__nav" aria-label="Sections"><a href="${home}#games">Games <span>${games.length}</span></a><a href="${home}#experiments">Experiments <span>${experiments.length}</span></a></nav></header>`;
+const header = (home = "") => `<header class="top"><h1 class="wm">${wordmark}</h1><p class="top__line">${esc(site.line)}</p><nav class="top__nav" aria-label="Sections"><a href="${home}#games"><span class="top__word">Games</span> <span class="top__n">${games.length}</span></a><a href="${home}#experiments"><span class="top__word">Experiments</span> <span class="top__n">${experiments.length}</span></a></nav></header>`;
 
 const footerHtml = `<footer class="foot"><div class="foot__main"><p class="wm">${wordmark}</p><p class="foot__note">${esc(site.note)}</p><a class="link" href="${esc(site.repo)}">Source for this page${ICON.out}</a></div><nav class="foot__links" aria-label="Angad Kambli elsewhere">${footer.map((f) => `<a href="${esc(f.url)}"><b>${esc(f.label)}</b><span>${esc(f.note)}</span></a>`).join("")}</nav></footer>`;
 
@@ -186,11 +186,14 @@ function featured(g, standIn) {
   const back = g.back ? `<ul class="back">${g.back.map((b) => `<li><figure>${picture(b.art, { sizes: SIZES.back })}<figcaption><b>${esc(b.name)}</b>${esc(b.what)}</figcaption></figure></li>`).join("")}</ul>` : "";
   const links = g.links.map((l, i) => textLink(l, `f-${id}-${i + 1}`, g.title)).join("");
   const pic = picture(g.art.feat, { sizes: SIZES.feat, lazy: standIn, high: !standIn, phoneArt: g.art.shelf });
-  return `<article class="feat__game" id="feat-${id}" data-game="${id}" aria-labelledby="ft-${id}"${standIn ? " hidden" : ""}>`
+  // The name comes first, as its own grid item: the stylesheet puts it beside or over the art by width.
+  return `<article class="feat__game${g.back ? " feat__game--back" : ""}" id="feat-${id}" data-game="${id}" aria-labelledby="ft-${id}"${standIn ? " hidden" : ""}>`
+    + `<h2 class="feat__title" id="ft-${id}">${esc(g.title)}</h2>`
     + `<div class="feat__art">${box(g, pic)}</div>`
-    + `<div class="feat__info"><h2 class="feat__title" id="ft-${id}">${esc(g.title)}</h2><p class="feat__pitch">${esc(g.pitch)}</p>${back}`
+    + `<div class="feat__info"><p class="feat__pitch">${esc(g.pitch)}</p>${back}`
     + `<ul class="feat__tags"><li>${esc(g.players)}</li>${g.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>${credits(g.credits)}`
-    + `<div class="feat__actions">${primary(g, `f-${id}-0`, true)}<span class="hint" aria-hidden="true"><kbd class="key">Enter</kbd>or<kbd class="key">A</kbd></span>${links ? `<span class="feat__links">${links}</span>` : ""}</div></div></article>`;
+    + `<div class="feat__actions"><div class="feat__go">${primary(g, `f-${id}-0`, true)}<span class="feat__hint" aria-hidden="true"><span class="hint"><kbd class="key">Enter</kbd>or<kbd class="key">A</kbd></span></span></div>`
+    + `${links ? `<span class="feat__links">${links}</span>` : ""}</div></div></article>`;
 }
 
 function entry(g, n, lead) {

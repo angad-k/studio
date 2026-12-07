@@ -35,7 +35,9 @@
 *, ::before, ::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { background: var(--page); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 400 var(--t-body)/1.5 var(--mono); font-stretch: 80%; }
+/* the page is at least one screen tall, so a short page (the 404) still ends on its footer */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; margin: 0; background: var(--page); color: var(--ink); font: 400 var(--t-body)/1.5 var(--mono); font-stretch: 80%; }
+main { flex: 1; }
 h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
 ul { list-style: none; }
 h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; text-wrap: balance; }
@@ -59,8 +61,10 @@ kbd { font: inherit; }
 .top__line { max-width: 44ch; }
 .top__nav { display: flex; gap: 28px; }
 .top__nav a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: 400 1.0625rem/1 var(--display); text-decoration: none; }
-.top__nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
-.top__nav span { position: relative; top: -0.45em; font: 500 var(--t-meta)/1 var(--mono); font-stretch: 80%; color: var(--ink-soft); }
+/* the hover underline marks the word only: on the whole link it drew a second, raised segment under the count
+   (an inline-block count does not help, because a flex item is blockified and still takes the underline) */
+.top__nav a:hover .top__word { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.top__n { position: relative; top: -0.45em; font: 500 var(--t-meta)/1 var(--mono); font-stretch: 80%; color: var(--ink-soft); }
 
 /* ---- boxes: a plain rectangle, the art inside a 4px ink border, standing on a board ---- */
 .box { position: relative; display: block; border: 4px solid var(--ink); background: var(--ink); color: inherit; text-decoration: none; }
@@ -101,11 +105,27 @@ kbd { font: inherit; }
 
 /* ---- featured: the box on the top shelf, the back of the box beside it ---- */
 .feat { padding: 30px var(--pad) 0; border-bottom: 8px solid var(--ink); }
-.feat__game { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); column-gap: 52px; align-items: end; scroll-margin: 96px; }
-.feat__info { display: flex; flex-direction: column; padding-bottom: 26px; container-type: inline-size; }
-/* 66 px, or less where the info column is too narrow for the longest one-word name (901 to 1250 px) */
-.feat__title { font-size: min(4.125rem, 14cqi); }
+/* The name is its own grid item, first in the slot. By default it sits beside the art, above the info, both at
+   the foot of the art. From 901 to 1100 px (every game), and from 1101 to 1366 px for a game with back-of-box
+   thumbnails, it sits over the art instead, so the art starts near the header rule. 900 and below: see there. */
+.feat__game { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 52px; align-items: end; scroll-margin: 96px; }
+.feat__art { grid-column: 1; grid-row: 1 / span 2; }
+/* 66 px, or less where the info column is too narrow for the longest one-word name */
+.feat__title { grid-column: 2; grid-row: 1; font-size: min(4.125rem, 4.6vw); }
+.feat__info { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; padding-bottom: 26px; }
 .feat__pitch { margin-top: 12px; max-width: 47ch; font-size: var(--t-pitch); line-height: 1.6; }
+@media (min-width: 901px) and (max-width: 1100px) {
+  .feat__title { grid-column: 1; margin-bottom: 14px; font-size: min(4.125rem, 6.2vw); }
+  .feat__art { grid-row: 2; }
+  .feat__info { grid-row: 1 / span 2; }
+  .feat__pitch { margin-top: 0; }
+}
+@media (min-width: 1101px) and (max-width: 1366px) {
+  .feat__game--back .feat__title { grid-column: 1; margin-bottom: 14px; font-size: 4.125rem; }
+  .feat__game--back .feat__art { grid-row: 2; }
+  .feat__game--back .feat__info { grid-row: 1 / span 2; }
+  .feat__game--back .feat__pitch { margin-top: 0; }
+}
 .back { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
 .back img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--ink); background: var(--ink); }
 .back figcaption { margin-top: 6px; font-size: var(--t-micro); line-height: 1.4; }
@@ -115,9 +135,15 @@ kbd { font: inherit; }
 .feat__tags li:not(:last-child)::after { content: "/" / ""; margin-left: 8px; font-weight: 400; color: var(--ink-soft); }
 .feat .credits { margin-top: 10px; }
 .feat__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 20px; }
-.feat__links { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.hint { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-meta); color: var(--ink-soft); }
-@media (hover: none) { .hint { display: none; } }
+/* Play and the key hint share a row that never wraps; the text links always take their own row */
+.feat__go { display: flex; flex: 1 1 100%; align-items: center; gap: 18px; min-width: 0; }
+.feat__links { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 0 16px; }
+/* The key hint takes what is left beside Play and shows only where all of it fits there (8.4em wide), so it
+   never drops under the button. Never below 1280 px, where it rarely fits; never without a mouse. */
+.feat__hint { flex: 1 1 0; min-width: 0; container-type: inline-size; font-size: var(--t-meta); }
+.hint { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); white-space: nowrap; }
+@container (width < 8.5em) { .hint { display: none; } }
+@media (hover: none), (max-width: 1279px) { .feat__hint { display: none; } }
 
 /* ---- shelf head: name, filter, legend ---- */
 .shelf { padding: 0 var(--pad); overflow-x: clip; }
@@ -212,22 +238,32 @@ kbd { font: inherit; }
 .lost h2 { font-size: 2.5rem; }
 .lost p { max-width: 52ch; margin: 14px 0 24px; font-size: var(--t-pitch); line-height: 1.6; }
 
-/* ---- 901 to 1100: two columns, no legend ---- */
+/* ---- 901 to 1100: two columns, no legend. The wordmark takes its own row in the header, and the footer
+   is one column: the links go under the wordmark, still side by side. ---- */
 @media (max-width: 1100px) {
   :root { --gutter: 32px; }
-  .shelf__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .legend { display: none; }
-}
-
-/* ---- 721 to 900: the featured box stacks over its back; the folder is one column ---- */
-@media (max-width: 900px) {
   .top { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; row-gap: 2px; }
   .top .wm { grid-column: 1 / -1; }
   .top__line { grid-row: 2; grid-column: 1; max-width: 60ch; }
   .top__nav { grid-row: 2; grid-column: 2; }
+  .shelf__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .legend { display: none; }
+  .foot { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .foot__links { justify-self: start; }
+}
+
+/* ---- 721 to 900: the featured slot stacks as on phones (2.2): art, board, name, pitch, Play, then the back
+   of the box, tags and credits. The folder is one column. ---- */
+@media (max-width: 900px) {
   .feat { border-bottom-width: 4px; }
-  .feat__game { grid-template-columns: minmax(0, 1fr); }
-  .feat__info { margin-inline: calc(var(--pad) * -1); padding: 16px var(--pad) 24px; border-top: 8px solid var(--ink); }
+  .feat__game { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .feat__art { grid-column: 1; grid-row: 1; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); border-bottom: 8px solid var(--ink); }
+  .feat__title { grid-column: 1; grid-row: 2; padding-top: 16px; font-size: 4.125rem; }
+  .feat__info { grid-column: 1; grid-row: 3; padding: 0 0 24px; }
+  .feat__actions { order: 3; margin-top: 16px; }
+  .back { order: 4; }
+  .feat__tags { order: 5; }
+  .feat .credits { order: 6; }
   .folder__body { grid-template-columns: minmax(0, 1fr); }
   .file:nth-child(odd) { border-right: 0; }
   .file:nth-last-child(2):nth-child(odd) { border-bottom: 2px solid var(--ink); }
@@ -244,12 +280,9 @@ kbd { font: inherit; }
   .feat { display: none; padding-top: 16px; }
   .feat__title { font-size: 2.375rem; }
   .feat__pitch { margin-top: 8px; }
-  .feat__actions { order: 3; margin-top: 14px; }
+  .feat__actions { margin-top: 14px; }
   .feat__actions .btn { flex: 1 1 100%; min-height: 60px; }
-  .back { order: 4; gap: 8px; margin-top: 18px; }
-  .feat__tags { order: 5; }
-  .feat .credits { order: 6; }
-  .hint { display: none; }
+  .back { gap: 8px; margin-top: 18px; }
 
   .shelf__head { padding: 14px 0 16px; }
   .shelf__head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -263,7 +296,10 @@ kbd { font: inherit; }
   .entry, .entry.is-feat { display: block; margin: 0; }
   .entry__body { display: grid; grid-template-rows: auto auto auto; margin-top: -4px; }
   .entry:not(.is-open) .entry__body { display: none; }
-  .label__actions { grid-template-columns: minmax(0, 1fr); }
+  /* an open entry puts Play (and its links) straight after the blurb, before the tags and credits */
+  .label__actions { grid-template-columns: minmax(0, 1fr); order: 1; margin-top: 0; padding-top: 2px; }
+  .label__tags { order: 2; }
+  .label .credits { order: 3; }
   .label .btn { width: 100%; min-height: 52px; }
   .entry.is-feat .label .btn:not(.btn--ghost) { min-height: 60px; font-size: 1.375rem; }
 
@@ -284,23 +320,34 @@ kbd { font: inherit; }
   .band__open:focus-visible { outline: none; }
   .band:has(.band__open:focus-visible), [data-input="gamepad"] .band:has(.band__open:focus) { position: relative; z-index: 1; outline: 4px solid var(--ink); outline-offset: 4px; }
   .band__go:focus-visible, [data-input="gamepad"] .band__go:focus { outline: 3px solid var(--label); outline-offset: -10px; }
+  /* a focused band also turns its play square signal, as Play does on a box: the ink ring alone
+     disappears against a dark neighbouring band */
+  .band:has(:focus-visible) .band__go, [data-input="gamepad"] .band:has(:focus) .band__go { background: var(--signal); color: var(--ink); }
 
   .folder { padding-top: 64px; }
   .folder__tab h2 { font-size: 1.625rem; }
   .folder__count { display: none; }
   .file { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 16px; }
-  .foot { grid-template-columns: minmax(0, 1fr); margin-top: 64px; }
+  .foot { margin-top: 64px; }
+  .foot__links { justify-self: stretch; }
   .foot__links a { flex: 1 1 100%; }
   .lost h2 { font-size: 2rem; }
 }
+@media (max-width: 720px) and (hover: hover) {
+  .band:hover .band__go { background: var(--signal); color: var(--ink); }
+}
 
-/* narrow phones: a smaller slice and chip so no word has to break; files put their thumbnail on top */
+/* ---- 520 and below: files put their thumbnail above the text, which keeps a readable measure ---- */
+@media (max-width: 520px) {
+  .file { grid-template-columns: minmax(0, 1fr); }
+  .file__art { width: 104px; }
+}
+
+/* narrow phones: a smaller slice and chip so no word has to break */
 @media (max-width: 360px) {
   .band__slice { width: 56px; }
   .band__name { padding-left: 10px; font-size: max(0.875rem, min(1.3125rem, 16.4cqi - 31.6px)); }
   .band__chip { margin-right: 8px; padding: 4px 5px; }
-  .file { grid-template-columns: minmax(0, 1fr); }
-  .file__art { width: 104px; }
   .folder__tab { padding: 12px 14px 10px 18px; }
   .folder__tab h2 { font-size: 1.375rem; }
 }
