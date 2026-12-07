@@ -2,6 +2,8 @@
 /design/
 # build output
 /dist/
+# wrangler's local state, from a dry run
+.wrangler/
 node_modules/
 .DS_Store
 Thumbs.db

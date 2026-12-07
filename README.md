@@ -12,19 +12,28 @@ Node 20 or later and no dependencies: there is no `package.json` and nothing to 
 
 This writes the site to `dist/`. The build checks the copy in `src/data.js` (lengths, link counts, credit roles) and stops on a problem. It also notes clips that are named but missing, and prints the size budgets.
 
-Any static file server can show `dist/` locally. `dist/_headers` only takes effect on Cloudflare Pages.
+Any static file server can show `dist/` locally. `dist/_headers` and the 404 handling only take effect on Cloudflare.
 
-## Cloudflare Pages
+## Hosting
+
+The site is a Cloudflare Worker named `studio` that only serves static assets. Workers Builds deploys it on every push to `main`:
 
 | Setting | Value |
 | --- | --- |
 | Build command | `node build.mjs` |
-| Build output directory | `dist` |
-| Environment variable | `NODE_VERSION` = `22` (`.node-version` says the same) |
+| Deploy command | `npx wrangler deploy`, which reads `wrangler.jsonc` |
+| Node | 22, from `.node-version` |
+
+`wrangler.jsonc` sets up the Worker:
+- It serves `dist/`, with no Worker script and no bindings.
+- Unknown addresses get `404.html` with a 404 status.
+- `/skybonk` redirects to `/skybonk/`.
+- The site answers only at studio.angadkambli.com, with no workers.dev address and no preview URLs.
+- The Worker's name must stay `studio`, or Workers Builds fails.
 
 `dist/_headers` sets the Content-Security-Policy and the other security headers. It also gives a year of caching to the content-hashed folders.
 
-Cloudflare Web Analytics: when it is turned on for the Pages project, Cloudflare adds its beacon script to each page at the edge. The beacon is not in this repository, and the CSP allows exactly it: `script-src https://static.cloudflareinsights.com` and `connect-src https://cloudflareinsights.com`. Keep those two entries. The page itself loads nothing from any other origin.
+Cloudflare Web Analytics: when it is turned on for the site, Cloudflare adds its beacon script to each page at the edge. The beacon is not in this repository, and the CSP allows exactly it: `script-src https://static.cloudflareinsights.com` and `connect-src https://cloudflareinsights.com`. Keep those two entries. The page itself loads nothing from any other origin.
 
 ## Content
 
@@ -38,7 +47,7 @@ Everything on the page comes from `src/data.js`: the games in shelf order, the e
 
 ## Share images and icons
 
-`public/og/*.png` (1200 x 630) and the favicons are rendered ahead of time and committed, so the Pages build needs no browser. After changing a game's art, title, player count or share line, run:
+`public/og/*.png` (1200 x 630) and the favicons are rendered ahead of time and committed, so the deploy build needs no browser. After changing a game's art, title, player count or share line, run:
 
     node tools/render.mjs
 
