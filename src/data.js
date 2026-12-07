@@ -149,7 +149,10 @@ const games = [
     chip: "Solo",
     tags: ["Music", "Godot"],
     in: ["solo"],
-    credits: [{ role: "Developers", names: ["Angad Kambli", "Pragyansh Chaturvedi"] }],
+    credits: [
+      { role: "Developers", names: ["Angad Kambli", "Pragyansh Chaturvedi"] },
+      { role: "Design", names: ["Stuti Lilani"] },
+    ],
     links: [{ label: "Source (CC0)", url: "https://github.com/r41k0u/Vibe" }],
     art: { shelf: "vibe-shelf", feat: "vibe-feat" },
     slice: "vibe-slice",
