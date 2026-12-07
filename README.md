@@ -32,9 +32,7 @@ Everything on the page comes from `src/data.js`: the games in shelf order, the e
 
 - **Art.** `art` names files in `public/art/` as `<name>-<width>.<ext>`. The build offers every width in `srcset`. Pixel art (`pixel: true`) stays lossless PNG.
 - **Molotov Madness `live` flag.** With `live: true` the game shows Play. If https://molotovmadness.angadkambli.com stops serving the game, set it to `false`: the trailer becomes the main button, and the `offline` copy and share image are used. Both share images are already rendered.
-- **Clips.** To add a clip:
-  1. Put a short, silent loop at `public/clips/<name>.mp4` (H.264). Add `<name>.webm` as well if it is smaller.
-  2. Set `clip: "<name>"` on the game.
+- **Clips.** A clip is a short, silent gameplay loop: `public/clips/<name>.mp4` (H.264, faststart), plus `<name>.webm` if it is smaller. `clip: "<name>"` on a game turns it on. Six games have one; Sentience has none yet.
 
   The build hashes the clip and warns above 600 KB. A clip plays only while a mouse rests on the box, or while keyboard or gamepad focus is on it, and only one at a time. It never plays on touch screens, with reduced motion or with data saver on. Without the file, the still image shows.
 
