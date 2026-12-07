@@ -13,7 +13,7 @@ const site = {
   origin: "https://studio.angadkambli.com",
   host: "studio.angadkambli.com",
   line: "Games and experiments by Angad Kambli and friends. Pick a box and play.",
-  note: "No cookies, no tracking. A static page; every game opens on its own site.",
+  note: "No cookies, no ads. A static page; every game opens on its own site.",
   repo: "https://github.com/angad-k/studio",
 };
 
