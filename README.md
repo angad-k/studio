@@ -1,6 +1,6 @@
 # Studio.Kambli
 
-Games and experiments by Angad Kambli and friends: https://studio.angadkambli.com
+Games, tools and experiments by Angad Kambli and friends: https://studio.angadkambli.com
 
 A static page. Every game opens on its own site; this repository holds only the hub.
 
@@ -37,11 +37,13 @@ Cloudflare Web Analytics: when it is turned on for the site, Cloudflare adds its
 
 ## Content
 
-Everything on the page comes from `src/data.js`: the games in shelf order, the experiments, the filters and the footer links. The build writes `/` and one page per game at `/<id>/`. Each game page has that game featured, and its own title, description and share image.
+Everything on the page comes from `src/data.js`: the games in shelf order, the tools, the experiments, the filters and the footer links. The build writes `/` and one page per game at `/<id>/`. Each game page has that game featured, and its own title, description and share image.
 
+- **Tools.** Each has a wide tile between the games and the experiments. Its button opens the tool, and the rest of the tile leads to the tool's own page.
+- **The ProcSDF page.** `/procsdf/` is set like the thesis report it comes from. Its text, scene links and references are in `src/procsdf.mjs`, with `src/procsdf.css` and `src/procsdf.js` only for that page. "Try it here" shows https://sdf.angadkambli.com in a frame, which the CSP allows with `frame-src`. ProcSDF allows it on its side too, for studio.angadkambli.com only, so the frame stays empty on other addresses such as `localhost`.
 - **Art.** `art` names files in `public/art/` as `<name>-<width>.<ext>`. The build offers every width in `srcset`. Pixel art (`pixel: true`) stays lossless PNG.
 - **Molotov Madness `live` flag.** With `live: true` the game shows Play. If https://molotovmadness.angadkambli.com stops serving the game, set it to `false`: the trailer becomes the main button, and the `offline` copy and share image are used. Both share images are already rendered.
-- **Clips.** A clip is a short, silent gameplay loop: `public/clips/<name>.mp4` (H.264, faststart), plus `<name>.webm` if it is smaller. `clip: "<name>"` on a game turns it on. Six games have one; Sentience has none yet.
+- **Clips.** A clip is a short, silent gameplay loop: `public/clips/<name>.mp4` (H.264, faststart), plus `<name>.webm` if it is smaller. `clip: "<name>"` on a game turns it on. Six games and ProcSDF have one; Sentience has none yet.
 
   The build hashes the clip and warns above 600 KB. A clip plays only while a mouse rests on the box, or while keyboard or gamepad focus is on it, and only one at a time. It never plays on touch screens, with reduced motion or with data saver on. Without the file, the still image shows.
 
@@ -57,4 +59,4 @@ This needs Node 22 or later and Chrome. Set `CHROME_PATH` if Chrome is not in it
 
 - **Code:** the MIT licence in `LICENSE` covers the code only.
 - **Game material:** the game art, screenshots, gameplay clips and game names in `public/` belong to each game's makers. The MIT licence does not cover them.
-- **Fonts:** Dela Gothic One and Martian Mono are self-hosted WOFF2 subsets under the SIL Open Font License 1.1. The licence texts are in `public/fonts/` and are served at `/licences/`.
+- **Fonts:** Dela Gothic One and Martian Mono are self-hosted WOFF2 subsets under the SIL Open Font License 1.1. So is CMU Serif, the Computer Modern of the thesis report, which only `/procsdf/` loads. The licence texts are in `public/fonts/` and are served at `/licences/`.

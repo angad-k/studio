@@ -9,8 +9,8 @@
   const $$ = (s, c) => Array.from((c || doc).querySelectorAll(s));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const hover = matchMedia("(hover: hover)");
-  // a "box" is anything with one primary action: a band, a shelf entry, the featured game, a file
-  const BOX = ".band, .entry__body, .feat__game, .file";
+  // a "box" is anything with one primary action: a band, a shelf entry, the featured game, a tool, a file
+  const BOX = ".band, .entry__body, .feat__game, .tool, .file";
 
   // ---- input mode. A gamepad shows the ring even when script moved the focus.
   let input = "pointer";
@@ -201,7 +201,7 @@
     if (p && p.catch) p.catch(() => {});
   };
   for (const v of $$("video.clip")) {
-    const box = v.closest(".entry__body, .feat__game");
+    const box = v.closest(".entry__body, .feat__game, .tool");
     box.addEventListener("pointerenter", (e) => {
       if (e.pointerType !== "mouse") return;
       clearTimeout(hoverTimer);

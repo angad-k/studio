@@ -2,7 +2,8 @@
 //
 //   node build.mjs
 //
-// Static HTML for "/", one page per game ("/skybonk/" and so on) and a 404, all generated from src/data.js.
+// Static HTML for "/", one page per game ("/skybonk/" and so on) and a 404, all generated from
+// src/data.js, and a page about ProcSDF from src/procsdf.mjs.
 // Assets get content-hashed names and long-lived caching (see _headers); HTML revalidates.
 // Share images and icons are pre-rendered by tools/render.mjs and committed; this script only copies them.
 import { createHash } from "node:crypto";
@@ -10,7 +11,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync,
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { experiments, filters, footer, games, lint, pagePath, site } from "./src/content.mjs";
+import { experiments, filters, footer, games, lint, pagePath, site, tools } from "./src/content.mjs";
+import * as procsdf from "./src/procsdf.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SRC = join(ROOT, "src");
@@ -132,12 +134,14 @@ const SIZES = {
   shelf: "(max-width: 720px) calc(100vw - 40px), (max-width: 1100px) calc(50vw - 52px), (max-width: 1440px) calc(33.33vw - 56px), 424px",
   feat: "(max-width: 900px) calc(100vw - 72px), (max-width: 1100px) calc(61.8vw - 80px), (max-width: 1440px) calc(61.8vw - 100px), 791px",
   back: "(max-width: 900px) calc(33.3vw - 33px), (max-width: 1440px) calc(12.7vw - 30px), 152px",
+  tool: "(max-width: 720px) calc(100vw - 40px), (max-width: 900px) calc(100vw - 72px), (max-width: 1440px) calc(61.8vw - 64px), 826px",
   file: "(max-width: 720px) 104px, 172px",
   slice: "(max-width: 360px) 52px, 68px",
 };
 
 // ---------- clips: public/clips/<name>.mp4 (+ optional .webm), shown only when the data names them ----------
-function clipFor(g) {
+// The addresses of a clip as data attributes, for the script that plays it.
+function clipData(g) {
   if (!g.clip) return "";
   const read = (ext) => {
     const p = join(PUB, "clips", `${g.clip}.${ext}`);
@@ -148,8 +152,11 @@ function clipFor(g) {
   let webm = read("webm");
   if (webm && webm.length >= mp4.length) webm = null; // WebM goes first only when it is smaller (spec 3.1)
   for (const [ext, b] of [["mp4", mp4], ["webm", webm]]) if (b && b.length > 600 * KB) warn(`${g.id}: ${g.clip}.${ext} is ${(b.length / KB).toFixed(0)} KB (600 KB max)`);
-  const data = `${webm ? ` data-webm="${emit("clips", `${g.clip}.webm`, webm)}"` : ""} data-mp4="${emit("clips", `${g.clip}.mp4`, mp4)}"`;
-  return `<video class="clip" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"${data}></video><span class="clipbar"><i></i></span>`;
+  return `${webm ? ` data-webm="${emit("clips", `${g.clip}.webm`, webm)}"` : ""} data-mp4="${emit("clips", `${g.clip}.mp4`, mp4)}"`;
+}
+function clipFor(g) {
+  const data = clipData(g);
+  return data && `<video class="clip" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"${data}></video><span class="clipbar"><i></i></span>`;
 }
 
 // ---------- markup ----------
@@ -177,7 +184,7 @@ function primary(g, id, big) {
 }
 
 // `home` prefixes the section links on pages that have no shelf of their own (the 404).
-const header = (home = "") => `<header class="top"><h1 class="wm">${wordmark}</h1><p class="top__line">${esc(site.line)}</p><nav class="top__nav" aria-label="Sections"><a href="${home}#games"><span class="top__word">Games</span> <span class="top__n">${games.length}</span></a><a href="${home}#experiments"><span class="top__word">Experiments</span> <span class="top__n">${experiments.length}</span></a></nav></header>`;
+const header = (home = "") => `<header class="top"><h1 class="wm">${wordmark}</h1><p class="top__line">${esc(site.line)}</p><nav class="top__nav" aria-label="Sections"><a href="${home}#games"><span class="top__word">Games</span> <span class="top__n">${games.length}</span></a><a href="${home}#tools"><span class="top__word">Tools</span> <span class="top__n">${tools.length}</span></a><a href="${home}#experiments"><span class="top__word">Experiments</span> <span class="top__n">${experiments.length}</span></a></nav></header>`;
 
 const footerHtml = `<footer class="foot"><div class="foot__main"><p class="wm">${wordmark}</p><p class="foot__note">${esc(site.note)}</p><a class="link" href="${esc(site.repo)}">Source for this page${ICON.out}</a></div><nav class="foot__links" aria-label="Angad Kambli elsewhere">${footer.map((f) => `<a href="${esc(f.url)}"><b>${esc(f.label)}</b><span>${esc(f.note)}</span></a>`).join("")}</nav></footer>`;
 
@@ -211,6 +218,13 @@ function entry(g, n, lead) {
     + `<div class="label__actions">${primary(g, `e-${id}-0`, false)}${links ? `<div class="label__links">${links}</div>` : ""}</div></div></div></li>`;
 }
 
+// The whole tile leads to the tool's page: "What is it?" covers it, and the button that opens the tool lies on top.
+function toolTile(t) {
+  return `<article class="tool" id="tool-${t.id}" aria-labelledby="tt-${t.id}"><div class="box">${picture(t.art.feat, { sizes: SIZES.tool })}${clipFor(t)}</div>`
+    + `<div class="tool__text"><h3 id="tt-${t.id}">${esc(t.title)}</h3><p class="tool__pitch">${esc(t.pitch)}</p>${credits(t.credits)}`
+    + `<div class="tool__actions"><a class="btn tool__open" id="t-${t.id}-0" data-stop href="${esc(t.url)}">Open ${esc(t.title)}</a><a class="btn btn--ghost tool__more" id="t-${t.id}-1" href="${pagePath(t)}">What is it?<span class="vh"> About ${esc(t.title)}</span></a></div></div></article>`;
+}
+
 function file(e) {
   const main = e.open ? { label: "Open", url: e.open } : e.source;
   const more = e.open && e.source ? e.source : null;
@@ -238,6 +252,7 @@ function mainFor(lead) {
     + `<section class="shelf" id="games" aria-labelledby="games-title"><div class="shelf__head"><h2 id="games-title">Games</h2>${filterGroup}${legend}</div>`
     + `<p class="vh needs-js">Arrow keys move between games and Enter plays the one in focus. With a gamepad, the D-pad moves, A plays, B goes back to the featured game, and LB and RB change the filter.</p>`
     + `<p class="vh" id="status" role="status"></p>\n<ul class="shelf__grid">\n${order.map((g) => entry(g, games.indexOf(g), g === lead)).join("\n")}\n</ul></section>\n`
+    + `<section class="tools" id="tools" aria-labelledby="tools-title"><h2 id="tools-title">Tools</h2>${tools.map(toolTile).join("\n")}</section>\n`
     + `<section class="folder" id="experiments" aria-labelledby="exp-title"><div class="folder__tab"><h2 id="exp-title">Experiments</h2><span class="folder__count">${experiments.length} files</span></div>`
     + `<ul class="folder__body">${experiments.map(file).join("\n")}</ul></section>`;
 }
@@ -259,15 +274,22 @@ let css = readFileSync(join(SRC, "site.css"), "utf8")
 css += `\n${games.map((g) => `.band--${g.id} { --band: ${g.band}; --on-band: ${g.onBand}; }`).join("\n")}\n`;
 // Credits: the roles go above the names once the role column (11 characters), the 10 px gap (about 0.87em)
 // and the list's longest name no longer fit side by side.
-const nameLengths = [...new Set([...games, ...experiments].map((x) => longestName(x.credits)))].sort((a, b) => a - b);
+const nameLengths = [...new Set([...games, ...tools, ...experiments].map((x) => longestName(x.credits)))].sort((a, b) => a - b);
 css += nameLengths.map((n) => `@container (max-width: ${((11 + n) * 0.62 + 0.87).toFixed(2)}em) { .c${n} > div { grid-template-columns: minmax(0, 1fr); } }`).join("\n");
 css = minCss(css);
 const cssUrl = emit("assets", "site.css", Buffer.from(css));
 const nojs = minCss(readFileSync(join(SRC, "nojs.css"), "utf8"));
 const nojsUrl = emit("assets", "nojs.css", Buffer.from(nojs));
 // Comment lines and indentation go; line breaks stay, so automatic semicolons are untouched.
-const js = readFileSync(join(SRC, "site.js"), "utf8").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("//")).join("\n");
+const minJs = (text) => text.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("//")).join("\n");
+const js = minJs(readFileSync(join(SRC, "site.js"), "utf8"));
 const jsUrl = emit("assets", "site.js", Buffer.from(js));
+
+// ProcSDF's page has a typeface, a stylesheet and a script of its own, so that the other pages stay as light as they are.
+const serif = ["cmu-serif", "cmu-serif-bold", "cmu-serif-italic"].map((f) => [`/fonts/${f}.woff2`, emit("fonts", `${f}.woff2`, readFileSync(join(PUB, "fonts", `${f}.woff2`)))]);
+const paperCss = minCss(serif.reduce((text, [from, to]) => text.replace(from, to), readFileSync(join(SRC, "procsdf.css"), "utf8")));
+const paperJs = minJs(readFileSync(join(SRC, "procsdf.js"), "utf8"));
+const paperExtra = `\n<link rel="preload" href="${serif[0][1]}" as="font" type="font/woff2" crossorigin>\n<link rel="stylesheet" href="${emit("assets", "procsdf.css", Buffer.from(paperCss))}">\n<script src="${emit("assets", "procsdf.js", Buffer.from(paperJs))}" defer></script>`;
 
 for (const f of ["favicon.ico", "favicon.svg", "apple-touch-icon.png"]) {
   if (!existsSync(join(PUB, f))) fail(`public/${f} is missing: run node tools/render.mjs`);
@@ -281,8 +303,8 @@ const og = (name) => {
 
 // ---------- pages ----------
 const template = readFileSync(join(SRC, "template.html"), "utf8");
-const page = ({ title, meta, main, home }) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => {
-  const v = { title: esc(title), meta, main, header: header(home), footer: footerHtml, css: cssUrl, nojs: nojsUrl, js: jsUrl, fontDisplay: fontUrl.display, fontMono: fontUrl.mono }[k];
+const page = ({ title, meta, main, home, extra = "", skip = "Skip to games" }) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  const v = { title: esc(title), meta, main, extra, skip, header: header(home), footer: footerHtml, css: cssUrl, nojs: nojsUrl, js: jsUrl, fontDisplay: fontUrl.display, fontMono: fontUrl.mono }[k];
   if (v === undefined) fail(`template.html has an unknown slot {{${k}}}`);
   return v;
 });
@@ -303,11 +325,11 @@ const metaTags = ({ description, url, ogTitle, image, imageAlt }) => [
 ].join("\n");
 
 const pages = [];
-const summary = `${games.length} games and ${experiments.length} experiments by Angad Kambli and friends.`;
+const summary = `${games.length} games, ${tools.length} ${tools.length === 1 ? "tool" : "tools"} and ${experiments.length} experiments by Angad Kambli and friends.`;
 pages.push({
   path: "/",
   html: page({
-    title: "Studio.Kambli: games and experiments by Angad Kambli and friends",
+    title: "Studio.Kambli: games, tools and experiments by Angad Kambli and friends",
     meta: metaTags({ description: site.line, url: `${site.origin}/`, ogTitle: "Studio.Kambli", image: og("studio"), imageAlt: `Studio.Kambli: ${summary}` }),
     main: mainFor(games[0]),
   }),
@@ -324,13 +346,26 @@ for (const g of games) {
     lead: g,
   });
 }
+const paper = tools.find((t) => t.id === "procsdf");
+pages.push({
+  path: pagePath(paper),
+  html: page({
+    title: procsdf.meta.title,
+    meta: metaTags({ description: procsdf.meta.description, url: site.origin + pagePath(paper), ogTitle: procsdf.meta.shareTitle, image: og(paper.id), imageAlt: procsdf.meta.imageAlt }),
+    main: procsdf.main({ esc, picture, clip: clipData(paper) }),
+    home: "/",
+    skip: "Skip to the text",
+    extra: paperExtra,
+  }),
+  listed: true,
+});
 pages.push({
   path: "/404.html",
   html: page({
     title: "Not found – Studio.Kambli",
     meta: '<meta name="robots" content="noindex">',
     home: "/",
-    main: '<section class="lost" aria-labelledby="lost-title"><h2 id="lost-title">Nothing on this shelf</h2><p>This address does not lead to a game. Every game and experiment is on the front shelf.</p><a class="btn btn--ghost" href="/">See every game</a></section>',
+    main: '<section class="lost" aria-labelledby="lost-title"><h2 id="lost-title">Nothing on this shelf</h2><p>This address does not lead to a game. Every game, tool and experiment is on the front page.</p><a class="btn btn--ghost" href="/">See every game</a></section>',
   }),
 });
 for (const p of pages) write(p.path.endsWith(".html") ? p.path.slice(1) : `${p.path.slice(1)}index.html`, p.html);
@@ -346,6 +381,8 @@ const csp = [
   "font-src 'self'",
   "media-src 'self'",
   "connect-src 'self' https://cloudflareinsights.com",
+  // "Try it here" on /procsdf/ shows the app inside the page
+  `frame-src ${paper.url}`,
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -362,7 +399,7 @@ write("_headers", [
   "",
 ].join("\n"));
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${site.origin}/sitemap.xml\n`);
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p.lead).map((p) => `<url><loc>${site.origin}${p.path}</loc></url>`).join("\n")}\n</urlset>\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p.lead || p.listed).map((p) => `<url><loc>${site.origin}${p.path}</loc></url>`).join("\n")}\n</urlset>\n`);
 
 // ---------- budgets (spec 4.3) ----------
 const gz = (s) => gzipSync(s, { level: 9 }).length;
@@ -377,6 +414,8 @@ const biggest = pages.reduce((a, p) => (gz(p.html) > gz(a.html) ? p : a));
 check(`HTML, gzipped (largest: ${biggest.path})`, gz(biggest.html), 30 * KB, true);
 check("CSS, gzipped", gz(css), 12 * KB, true);
 check("JavaScript, gzipped", gz(js), 8 * KB, true);
+check("Only /procsdf/: its CSS and JavaScript, gzipped", gz(paperCss) + gz(paperJs), 4 * KB, true);
+check("Only /procsdf/: three WOFF2 files", serif.reduce((n, [f]) => n + readFileSync(join(PUB, f)).length, 0), 84 * KB, true);
 check("Fonts, two WOFF2 files", ["dela-gothic-one.woff2", "martian-mono.woff2"].reduce((n, f) => n + readFileSync(join(PUB, "fonts", f)).length, 0), 60 * KB, true);
 for (const g of games) {
   const f = pick1x(g.art.feat, 791);

@@ -10,7 +10,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { experiments, games, rawGames, resolveGame, shareBoxes, site } from "../src/content.mjs";
+import { experiments, games, rawGames, resolveGame, shareBoxes, site, tools } from "../src/content.mjs";
 import { launch } from "./cdp.mjs";
 import { encodePNG } from "./png.mjs";
 
@@ -36,13 +36,16 @@ const gameCard = (g) => `<div class="g-box box"><img src="${largest(g.art.feat)}
 const studioCard = () => `<div class="s-wm wm">${wordmark(false)}</div>
 <div class="s-row">${shareBoxes.map((id) => `<div class="box"><img src="${largest(games.find((g) => g.id === id).art.shelf)}" alt=""></div>`).join("")}</div>
 <div class="board"></div>
-<div class="s-under"><p>${games.length} games and ${experiments.length} experiments by Angad Kambli and friends.</p><b>${site.host}</b></div>`;
+<div class="s-under"><p>${games.length} games, ${tools.length} ${tools.length === 1 ? "tool" : "tools"} and ${experiments.length} experiments by Angad Kambli and friends.</p><b>${site.host}</b></div>`;
 
 const cards = [["studio", studioCard()]];
 for (const raw of rawGames) {
   const variants = "live" in raw ? [resolveGame({ ...raw, live: true }), resolveGame({ ...raw, live: false })] : [resolveGame(raw)];
   for (const g of variants) cards.push([g.shareImage, gameCard(g)]);
 }
+
+// a tool looks like a game that says what it is instead of how many can play
+for (const t of tools) cards.push([t.id, gameCard({ ...t, players: t.kind, shareVerb: "Open it in your browser" })]);
 
 // Pixels out of a PNG, through a canvas in the page: Node has no PNG decoder.
 const PIXELS = `async (src, w, h) => {

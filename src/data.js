@@ -1,4 +1,4 @@
-// Studio.Kambli content: the one source for the home page, the seven per-game pages and the share images.
+// Studio.Kambli content: the one source for the home page, the seven per-game pages, the tools and the share images.
 // Plain data in CommonJS, so `node build.mjs` loads it on any Node 20+ with no package.json.
 //
 // Art: names refer to files in public/art/ called <name>-<width>.<webp|png|jpg>. The build finds every
@@ -12,8 +12,8 @@ const site = {
   name: "Studio.Kambli",
   origin: "https://studio.angadkambli.com",
   host: "studio.angadkambli.com",
-  line: "Games and experiments by Angad Kambli and friends. Pick a box and play.",
-  note: "No cookies, no ads. A static page; every game opens on its own site.",
+  line: "Games, tools and experiments by Angad Kambli and friends. Pick a box and play.",
+  note: "No cookies, no ads. A static page; every game and tool opens on its own site.",
   repo: "https://github.com/angad-k/studio",
 };
 
@@ -214,6 +214,22 @@ const games = [
   },
 ];
 
+// Between the games and the experiments. A tool has a wide tile with two ways in: `url` opens it, and its own page at
+// /<id>/ explains it (for ProcSDF that is src/procsdf.mjs).
+const tools = [
+  {
+    id: "procsdf",
+    title: "ProcSDF",
+    url: "https://sdf.angadkambli.com",
+    pitch: "Melt, twist and animate 3D shapes in your browser.",
+    shareLine: "Melt, twist and animate 3D shapes.",
+    kind: "3D editor",
+    credits: [{ role: "Developers", names: ["Angad Kambli", "Ayush Gupta", "Shubham Bansode"] }],
+    art: { feat: "procsdf-feat" },
+    clip: "procsdf",
+  },
+];
+
 const experiments = [
   {
     id: "wasm-particle-system",
@@ -225,17 +241,6 @@ const experiments = [
     open: "https://www.angadkambli.com/WASM-particle-system/",
     source: { label: "Source", url: "https://github.com/angad-k/WASM-particle-system" },
     art: "wasm-file",
-  },
-  {
-    id: "procsdf",
-    name: "ProcSDF",
-    path: "/ProcSDF/",
-    kind: "C++, raymarching",
-    what: "A procedural node-based 3D modeller rendered with raymarching. A final-year project.",
-    credits: [{ role: "Developers", names: ["Angad Kambli", "Ayush Gupta", "Shubham Bansode"] }],
-    open: "https://www.angadkambli.com/ProcSDF/",
-    source: { label: "Source (MIT)", url: "https://github.com/angad-k/ProcSDF" },
-    art: "procsdf-file",
   },
   {
     id: "roshni",
@@ -270,4 +275,4 @@ const footer = [
 // The five boxes on the studio's share image (spec 4.2).
 const shareBoxes = ["skybonk", "outrun", "molotov", "arcade", "sentience"];
 
-module.exports = { site, filters, games, experiments, footer, shareBoxes };
+module.exports = { site, filters, games, tools, experiments, footer, shareBoxes };
