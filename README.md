@@ -59,4 +59,4 @@ This needs Node 22 or later and Chrome. Set `CHROME_PATH` if Chrome is not in it
 
 - **Code:** the MIT licence in `LICENSE` covers the code only.
 - **Game material:** the game art, screenshots, gameplay clips and game names in `public/` belong to each game's makers. The MIT licence does not cover them.
-- **Fonts:** Dela Gothic One and Martian Mono are self-hosted WOFF2 subsets under the SIL Open Font License 1.1. So is CMU Serif, the Computer Modern of the thesis report, which only `/procsdf/` loads. The licence texts are in `public/fonts/` and are served at `/licences/`.
+- **Fonts:** Inter is a self-hosted WOFF2 subset under the SIL Open Font License 1.1. So is CMU Serif, the Computer Modern of the thesis report, which only `/procsdf/` loads. The licence texts are in `public/fonts/` and are served at `/licences/`.

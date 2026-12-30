@@ -30,12 +30,10 @@ const largest = (name) => {
 const wordmark = (twoLines) => `Studio<i class="dot"></i>${twoLines ? "<br>" : ""}Kambli`;
 const gameCard = (g) => `<div class="g-box box"><img src="${largest(g.art.feat)}" alt=""></div>
 <div class="g-side"><div class="wm">${wordmark(true)}</div></div>
-<div class="board"></div>
 <div class="g-label"><div class="g-head"><h1>${esc(g.title)}</h1><span class="g-players">${esc(g.players)}</span></div><p class="g-line">${esc(g.shareLine)}</p></div>
 <div class="g-under"><b>${esc(g.shareVerb)}</b>${site.host}/${g.id}</div>`;
 const studioCard = () => `<div class="s-wm wm">${wordmark(false)}</div>
 <div class="s-row">${shareBoxes.map((id) => `<div class="box"><img src="${largest(games.find((g) => g.id === id).art.shelf)}" alt=""></div>`).join("")}</div>
-<div class="board"></div>
 <div class="s-under"><p>${games.length} games, ${tools.length} ${tools.length === 1 ? "tool" : "tools"} and ${experiments.length} experiments by Angad Kambli and friends.</p><b>${site.host}</b></div>`;
 
 const cards = [["studio", studioCard()]];
@@ -56,7 +54,7 @@ const PIXELS = `async (src, w, h) => {
   let s = ""; for (let i = 0; i < d.length; i += 0x8000) s += String.fromCharCode.apply(null, d.subarray(i, i + 0x8000));
   return { w: c.width, h: c.height, b64: btoa(s) };
 }`;
-// Spec 4.2: nothing but the board within 40 px of an edge. Checks every box and label, the line boxes of
+// Spec 4.2: nothing within 40 px of an edge. Checks every box and label, the line boxes of
 // the text, and how far each line of text really runs sideways (a font's content area overshoots its line box).
 const MARGINS = `(() => {
   const out = [];
@@ -97,8 +95,7 @@ const tmp = mkdtempSync(join(tmpdir(), "studio-render-"));
 let failed = false;
 try {
   const tpl = readFileSync(join(ROOT, "src", "share.html"), "utf8")
-    .replace("{{fontDisplay}}", url(join(PUB, "fonts", "dela-gothic-one.woff2")))
-    .replace("{{fontMono}}", url(join(PUB, "fonts", "martian-mono.woff2")));
+    .replace("{{font}}", url(join(PUB, "fonts", "inter.woff2")));
   mkdirSync(join(PUB, "og"), { recursive: true });
   for (const [name, card] of cards) {
     const page = join(tmp, `${name}.html`);

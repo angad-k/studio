@@ -129,7 +129,7 @@ const pick1x = (name, css) => {
 };
 
 // Rendered widths (spec 1.4): gutters 48 / 32 / 16, content capped at 1344, shelf 3 / 2 / 1 columns, 24 gap,
-// featured art 1.62 : 1 with a 52 gap. Each value takes off the 4 px box borders.
+// featured art 1.62 : 1 with a 52 gap. Each value is rounded down by a few pixels.
 const SIZES = {
   shelf: "(max-width: 720px) calc(100vw - 40px), (max-width: 1100px) calc(50vw - 52px), (max-width: 1440px) calc(33.33vw - 56px), 424px",
   feat: "(max-width: 900px) calc(100vw - 72px), (max-width: 1100px) calc(61.8vw - 80px), (max-width: 1440px) calc(61.8vw - 100px), 791px",
@@ -166,12 +166,12 @@ const ICON = {
 };
 const arrowKey = (deg) => `<kbd class="key"><svg viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 .5l4 5H6v4H4v-4H1z"${deg ? ` transform="rotate(${deg} 5 5)"` : ""}/></svg></kbd>`;
 const wordmark = '<a href="/"><span class="vh">Studio.Kambli</span><span aria-hidden="true">Studio<i class="dot"></i>Kambli</span></a>';
-// Credits (2.9). The class records the longest name, in characters: mono text is 0.62em a character, so the
-// stylesheet can tell exactly when that name no longer fits beside the 11-character role column.
+// Credits (2.9). The class records the longest name, in characters, so the
+// stylesheet can tell when that name no longer fits beside the role column.
 const longestName = (list) => Math.max(...list.flatMap((c) => c.names.map((x) => [...x].length)));
 const credits = (list) => `<dl class="credits c${longestName(list)}">${list.map((c) => `<div><dt>${esc(c.role)}</dt><dd>${c.names.map((x) => `<span class="name">${esc(x)}</span>`).join(", ")}</dd></div>`).join("")}</dl>`;
 const textLink = (l, id, owner) => `<a class="link" id="${id}" href="${esc(l.url)}">${esc(l.label)}<span class="vh">, ${esc(owner)}</span>${ICON.out}</a>`;
-// The box: the art in a 4 px ink border. A mouse can click it; it adds no tab stop (spec 2.4).
+// The box: the art inside a hairline. A mouse can click it; it adds no tab stop (spec 2.4).
 const box = (g, pic) => `<a class="box" href="${esc(g.primary.url)}" tabindex="-1" aria-hidden="true">${pic}${g.watchOnly ? '<span class="sticker">Watch only</span>' : ""}${clipFor(g)}</a>`;
 // Solid Play only for what plays in this tab; watch-only games get a ghost button with the out-arrow (2.5).
 // Featured: "Play" plus the name (5.2), or "Watch the demo" / "Watch the trailer" for watch-only games.
@@ -258,24 +258,20 @@ function mainFor(lead) {
 }
 
 // ---------- assets ----------
-const fontUrl = {
-  display: emit("fonts", "dela-gothic-one.woff2", readFileSync(join(PUB, "fonts", "dela-gothic-one.woff2"))),
-  mono: emit("fonts", "martian-mono.woff2", readFileSync(join(PUB, "fonts", "martian-mono.woff2"))),
-};
+const interUrl = emit("fonts", "inter.woff2", readFileSync(join(PUB, "fonts", "inter.woff2")));
 // the fonts' licence texts ship beside the site at /licences/, outside the immutable /fonts/ folder
 mkdirSync(join(OUT, "licences"), { recursive: true });
 for (const f of readdirSync(join(PUB, "fonts"))) if (f.endsWith(".txt")) copyFileSync(join(PUB, "fonts", f), join(OUT, "licences", f));
 
 const minCss = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{};,>])\s*/g, "$1").replace(/:\s+/g, ":").replace(/;}/g, "}").trim();
 let css = readFileSync(join(SRC, "site.css"), "utf8")
-  .replace("/fonts/dela-gothic-one.woff2", fontUrl.display)
-  .replace("/fonts/martian-mono.woff2", fontUrl.mono);
+  .replace("/fonts/inter.woff2", interUrl);
 // Per-game colours for the phone stack, from the data: the only colours in the CSS outside the seven tokens.
 css += `\n${games.map((g) => `.band--${g.id} { --band: ${g.band}; --on-band: ${g.onBand}; }`).join("\n")}\n`;
-// Credits: the roles go above the names once the role column (11 characters), the 10 px gap (about 0.87em)
-// and the list's longest name no longer fit side by side.
+// Credits: the roles go above the names once the role column (5.6em), the 10 px gap (about 0.75em) and the
+// list's longest name no longer fit side by side. Names run to about 0.55em a character in Inter.
 const nameLengths = [...new Set([...games, ...tools, ...experiments].map((x) => longestName(x.credits)))].sort((a, b) => a - b);
-css += nameLengths.map((n) => `@container (max-width: ${((11 + n) * 0.62 + 0.87).toFixed(2)}em) { .c${n} > div { grid-template-columns: minmax(0, 1fr); } }`).join("\n");
+css += nameLengths.map((n) => `@container (max-width: ${(5.6 + 0.75 + n * 0.58).toFixed(2)}em) { .c${n} > div { grid-template-columns: minmax(0, 1fr); } }`).join("\n");
 css = minCss(css);
 const cssUrl = emit("assets", "site.css", Buffer.from(css));
 const nojs = minCss(readFileSync(join(SRC, "nojs.css"), "utf8"));
@@ -304,7 +300,7 @@ const og = (name) => {
 // ---------- pages ----------
 const template = readFileSync(join(SRC, "template.html"), "utf8");
 const page = ({ title, meta, main, home, top = header(home), bottom = footerHtml, extra = "", skip = "Skip to games" }) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => {
-  const v = { title: esc(title), meta, main, extra, skip, header: top, footer: bottom, css: cssUrl, nojs: nojsUrl, js: jsUrl, fontDisplay: fontUrl.display, fontMono: fontUrl.mono }[k];
+  const v = { title: esc(title), meta, main, extra, skip, header: top, footer: bottom, css: cssUrl, nojs: nojsUrl, js: jsUrl, font: interUrl }[k];
   if (v === undefined) fail(`template.html has an unknown slot {{${k}}}`);
   return v;
 });
@@ -417,7 +413,7 @@ check("CSS, gzipped", gz(css), 12 * KB, true);
 check("JavaScript, gzipped", gz(js), 8 * KB, true);
 check("Only /procsdf/: its CSS and JavaScript, gzipped", gz(paperCss) + gz(paperJs), 4 * KB, true);
 check("Only /procsdf/: three WOFF2 files", serif.reduce((n, [f]) => n + readFileSync(join(PUB, f)).length, 0), 84 * KB, true);
-check("Fonts, two WOFF2 files", ["dela-gothic-one.woff2", "martian-mono.woff2"].reduce((n, f) => n + readFileSync(join(PUB, "fonts", f)).length, 0), 60 * KB, true);
+check("Font, one WOFF2 file", readFileSync(join(PUB, "fonts", "inter.woff2")).length, 60 * KB, true);
 for (const g of games) {
   const f = pick1x(g.art.feat, 791);
   check(`Featured art at 1x, ${g.id} (${f.w} px)`, f.bytes, 90 * KB, false);
