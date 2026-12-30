@@ -190,18 +190,19 @@ const games = [
   {
     id: "sentience",
     title: "Sentience",
-    // Watch-only: it does not run in the browser (spec 2.5).
-    watch: { label: "Watch demo", url: "https://www.youtube.com/watch?v=a57FwxNgt0s", name: "Watch the Sentience demo", share: "Watch the demo" },
-    pitch: "A sci-fi 2D platformer. It does not run in the browser: watch the demo or download the build.",
-    blurb: "A sci-fi 2D platformer. Not playable in the browser: watch the demo or download it.",
+    // The web port is live (checked 30 December 2026).
+    url: "https://sentience.angadkambli.com",
+    pitch: "A sci-fi 2D platformer. Run, double jump and shoot past blades, lasers and turrets.",
+    blurb: "A sci-fi 2D platformer. Run, double jump and shoot past blades, lasers and turrets.",
     shareLine: "A sci-fi 2D platformer.",
     players: "Solo",
     chip: "Solo",
     // Release 1.0 ships windows.zip, macosx.zip and linux.zip (checked 7 Dec 2026).
-    tags: ["Platformer", "Godot + Effekseer VFX", "Windows, macOS, Linux"],
+    tags: ["Platformer", "Godot + Effekseer VFX", "Keyboard and mouse"],
     in: ["solo"],
     credits: [{ role: "Developers", names: ["Angad Kambli", "Chirag Wadhwa", "Ayush Gupta", "Devanshu Chaudhari", "Shubham Bansode", "Varun Gupta"] }],
     links: [
+      { label: "Demo", url: "https://www.youtube.com/watch?v=a57FwxNgt0s" },
       { label: "Download 1.0", url: "https://github.com/Org-Placeholder/Sentience/releases/tag/1.0" },
       { label: "Source", url: "https://github.com/Org-Placeholder/Sentience" },
     ],
