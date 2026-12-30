@@ -1,0 +1,99 @@
+/* Only for /procsdf/, after site.css: a sheet of paper in the typeface of the thesis report, inside the studio's frame. */
+
+@font-face { font-family: "CMU Serif"; src: url("/fonts/cmu-serif.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "CMU Serif"; src: url("/fonts/cmu-serif-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "CMU Serif"; src: url("/fonts/cmu-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+
+.paper { --serif: "CMU Serif", "Latin Modern Roman", "Times New Roman", Times, serif; --column: 43rem; max-width: 62rem; margin: 40px auto 0; padding: 88px 58px 96px; background: var(--label); font: 400 1.1875rem/1.55 var(--serif); font-stretch: normal; }
+/* text keeps to a readable column; wide figures use the whole sheet */
+.paper > *, .paper > section > * { max-width: var(--column); margin-inline: auto; }
+.paper > section, .paper .wide { max-width: none; }
+.paper :is(h2, h3) { font-family: var(--serif); font-weight: 700; }
+.paper a:not(.btn) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.paper a:not(.btn):hover { text-decoration-thickness: 2px; }
+
+.paper__head { text-align: center; }
+.paper__head h2 { font-size: 2rem; line-height: 1.25; }
+.paper__authors { margin-top: 22px; }
+.paper__kind { font-style: italic; }
+.paper .btn { min-height: 48px; border-width: 2px; font: 700 1.0625rem/1 var(--serif); }
+.paper__go { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+.paper__hint { margin-top: 14px; font-size: 1rem; color: var(--ink-soft); }
+@media (hover: hover) {
+  .paper .btn:hover { background: var(--ink-soft); border-color: var(--ink-soft); color: var(--label); }
+}
+
+.paper > section { margin-top: 52px; }
+.paper h3 { margin-bottom: 14px; font-size: 1.5rem; line-height: 1.25; }
+.paper h3 span { margin-right: 0.8em; }
+.paper__abstract h3 { font-size: 1.1875rem; text-align: center; }
+.paper > section > p:not([class]) { hyphens: auto; text-align: justify; }
+.paper p:not([class]) + p:not([class]) { text-indent: 1.5em; }
+.formula { display: grid; grid-template-columns: 1fr auto 1fr; margin-block: 16px; }
+.formula > span:first-child { grid-column: 2; }
+.formula > span:last-child { align-self: center; justify-self: end; }
+.formula sub { font-size: 0.7em; line-height: 0; }
+.cite { white-space: nowrap; }
+
+.paper figure { margin-block: 34px; }
+.paper figcaption { max-width: var(--column); margin: 14px auto 0; font-size: 1.0625rem; line-height: 1.45; text-align: center; text-wrap: balance; }
+.paper figure img { width: 100%; }
+
+/* figure 1: the loop over its still, or the app itself */
+.live { position: relative; aspect-ratio: 16 / 9; background: var(--ink); }
+.live :is(picture, img, video, iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.live video { opacity: 0; }
+.live video.is-shown { opacity: 1; }
+.live__bar { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+.live__bar button { min-height: 44px; padding: 0 18px; border: 2px solid var(--ink); background: transparent; font: 700 1rem/1 var(--serif); }
+@media (hover: hover) { .live__bar button:hover { background: var(--ink); color: var(--label); } }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }
+.steps p, .scenes p { font-size: 1.0625rem; line-height: 1.4; text-align: center; }
+.steps p { margin-top: 8px; }
+.scenes a { display: block; text-align: center; }
+.scenes b { display: block; margin-top: 8px; line-height: 1.4; }
+.scenes p { color: var(--ink-soft); }
+
+.march { display: block; width: 100%; height: auto; overflow: visible; font: italic 400 17px/1 var(--serif); }
+.march__shape { fill: var(--page); stroke: var(--ink); stroke-width: 1.5; }
+.march__rings { fill: none; stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 4 4; }
+.march__ray { fill: none; stroke: var(--signal); stroke-width: 2; }
+.march__dots { fill: var(--ink); }
+
+/* lines above, between and below, as in a typeset table */
+.paper__table { margin-block: 26px; }
+.paper table { width: 100%; border-collapse: collapse; border-block: 2px solid var(--ink); text-align: left; }
+.paper caption { margin-bottom: 10px; font-size: 1.0625rem; }
+.paper thead { border-bottom: 1px solid var(--ink); }
+.paper :is(th, td) { padding: 6px 18px 6px 0; vertical-align: top; }
+.paper tbody th { font-weight: 400; white-space: nowrap; }
+
+.refs ol { padding: 0; list-style: none; counter-reset: ref; }
+.refs li { position: relative; padding-left: 2.2em; counter-increment: ref; scroll-margin: 24px; }
+.refs li + li { margin-top: 8px; }
+.refs li::before { content: "[" counter(ref) "]"; position: absolute; left: 0; }
+.refs li:target { background: var(--manila); }
+
+@media (max-width: 1100px) {
+  .paper { margin-top: 32px; }
+}
+@media (max-width: 720px) {
+  .paper { margin-top: 0; padding: 44px 16px 56px; font-size: 1.125rem; }
+  .paper__head h2 { font-size: 1.625rem; }
+  .paper__go .btn { flex: 1 1 100%; }
+  .paper > section { margin-top: 42px; }
+  /* narrow columns get holes when they are justified */
+  .paper > section > p:not([class]) { text-align: left; }
+  .formula .part { display: block; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .march { font-size: 24px; }
+  .paper :is(th, td) { padding-right: 10px; }
+  .foot { margin-top: 0; }
+}
+@media (max-width: 360px) {
+  .formula { grid-template-columns: 1fr auto; }
+  .formula > span:first-child { grid-column: 1; }
+}

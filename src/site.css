@@ -199,6 +199,25 @@ kbd { font: inherit; }
 [data-input="gamepad"] :is(.entry__body, .feat__game):has(:focus) { outline: 4px solid var(--ink); outline-offset: 8px; }
 [data-input="gamepad"] .label :focus { outline: 3px solid var(--label); outline-offset: 3px; }
 
+/* ---- tools: one wide tile each. All of it leads to the tool's own page, except the button that opens the tool. ---- */
+.tools { padding: 32px var(--pad) 0; }
+.tools h2 { margin-bottom: 22px; font-size: 2.5rem; }
+.tool { position: relative; display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); background: var(--label); border: 4px solid var(--ink); scroll-margin: 96px; }
+.tool .box { border-width: 0 4px 0 0; }
+.tool .box img { height: 100%; object-fit: cover; }
+.tool__text { display: flex; flex-direction: column; padding: 28px 32px 32px; }
+.tool__text h3 { font-size: 2.5rem; }
+.tool__pitch { max-width: 36ch; margin: 14px 0 20px; font-size: var(--t-pitch); line-height: 1.6; }
+.tool__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 24px; }
+.tool__actions .btn { flex: 1 1 auto; }
+.tool__more::after { content: ""; position: absolute; inset: 0; z-index: 3; }
+.tool__open { position: relative; z-index: 4; }
+@media (hover: hover) {
+  .tool:hover .tool__open { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+}
+.tool:is(:has(:focus-visible), [data-input="gamepad"] :has(:focus)) .tool__open { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+.tool:has(:focus-visible), [data-input="gamepad"] .tool:has(:focus) { outline: 4px solid var(--ink); outline-offset: 8px; }
+
 /* ---- experiments: a manila folder of files. No depth, no clips. ---- */
 .folder { padding: 84px var(--pad) 0; }
 .folder__tab { position: relative; z-index: 1; display: inline-flex; align-items: baseline; gap: 14px; margin-bottom: -4px; padding: 14px 18px 12px 24px; background: var(--manila); border: 0 solid var(--ink); border-width: 4px 0 0 4px; }
@@ -209,6 +228,7 @@ kbd { font: inherit; }
 .file { display: grid; grid-template-columns: 172px minmax(0, 1fr); align-items: start; gap: 20px; padding: 24px; border-bottom: 2px solid var(--ink); scroll-margin: 96px; }
 .file:nth-child(odd) { border-right: 2px solid var(--ink); }
 .file:last-child, .file:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+.file:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
 .file__art a { display: block; }
 .file__art img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--ink); background: var(--ink); }
 .file__text { display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 100%; }
@@ -264,6 +284,8 @@ kbd { font: inherit; }
   .back { order: 4; }
   .feat__tags { order: 5; }
   .feat .credits { order: 6; }
+  .tool { grid-template-columns: minmax(0, 1fr); }
+  .tool .box { border-width: 0 0 4px; }
   .folder__body { grid-template-columns: minmax(0, 1fr); }
   .file:nth-child(odd) { border-right: 0; }
   .file:nth-last-child(2):nth-child(odd) { border-bottom: 2px solid var(--ink); }
@@ -324,6 +346,11 @@ kbd { font: inherit; }
      disappears against a dark neighbouring band */
   .band:has(:focus-visible) .band__go, [data-input="gamepad"] .band:has(:focus) .band__go { background: var(--signal); color: var(--ink); }
 
+  .tools { padding-top: 56px; }
+  .tools h2 { margin-bottom: 16px; font-size: 1.625rem; }
+  .tool__text { padding: 18px 16px 16px; }
+  .tool__text h3 { font-size: 1.75rem; }
+  .tool__actions .btn { min-height: 52px; }
   .folder { padding-top: 64px; }
   .folder__tab h2 { font-size: 1.625rem; }
   .folder__count { display: none; }

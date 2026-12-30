@@ -22,7 +22,7 @@ export function resolveGame(g) {
   return r;
 }
 
-export const { site, filters, experiments, footer, shareBoxes } = data;
+export const { site, filters, tools, experiments, footer, shareBoxes } = data;
 export const rawGames = data.games;
 export const games = data.games.map(resolveGame);
 export const pagePath = (g) => `/${g.id}/`;
@@ -52,6 +52,11 @@ export function lint() {
     if (raw.tags.length > 3) out.push(`${raw.id}: ${raw.tags.length} tags (3 max)`);
     if (/!/.test(raw.blurb.replace(raw.title, ""))) out.push(`${raw.id}: exclamation mark in the blurb`);
     check(raw.id, raw.credits);
+  }
+  for (const t of data.tools) {
+    if (t.pitch.length > 160) out.push(`${t.id}: pitch is ${t.pitch.length} characters (160 max)`);
+    if (t.shareLine.length > 48) out.push(`${t.id}: shareLine is ${t.shareLine.length} characters (48 max)`);
+    check(t.id, t.credits);
   }
   for (const e of data.experiments) check(e.id, e.credits);
   return out;
