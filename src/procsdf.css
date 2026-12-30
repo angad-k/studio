@@ -5,7 +5,6 @@
 @font-face { font-family: "CMU Serif"; src: url("/fonts/cmu-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 
 :root { --serif: "CMU Serif", "Latin Modern Roman", "Times New Roman", Times, serif; --sheet: 62rem; --edge: 58px; }
-html, body { background: var(--label); }
 .paper { --column: 43rem; max-width: var(--sheet); margin: 0 auto; padding: 40px var(--edge) 88px; font: 400 1.1875rem/1.55 var(--serif); font-stretch: normal; }
 /* text keeps to a readable column; wide figures use the whole sheet */
 .paper > *, .paper > section > * { max-width: var(--column); margin-inline: auto; }
@@ -67,7 +66,7 @@ html, body { background: var(--label); }
 .scenes p { color: var(--ink-soft); }
 
 .march { display: block; width: 100%; height: auto; overflow: visible; font: italic 400 17px/1 var(--serif); }
-.march__shape { fill: var(--page); stroke: var(--ink); stroke-width: 1.5; }
+.march__shape { fill: #D6D5CF; stroke: var(--ink); stroke-width: 1.5; }
 .march__rings { fill: none; stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 4 4; }
 .march__ray { fill: none; stroke: var(--signal); stroke-width: 2; }
 .march__dots { fill: var(--ink); }

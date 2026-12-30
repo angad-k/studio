@@ -303,8 +303,8 @@ const og = (name) => {
 
 // ---------- pages ----------
 const template = readFileSync(join(SRC, "template.html"), "utf8");
-const page = ({ title, meta, main, home, top = header(home), bottom = footerHtml, color = "#D6D5CF", extra = "", skip = "Skip to games" }) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => {
-  const v = { title: esc(title), meta, main, extra, skip, color, header: top, footer: bottom, css: cssUrl, nojs: nojsUrl, js: jsUrl, fontDisplay: fontUrl.display, fontMono: fontUrl.mono }[k];
+const page = ({ title, meta, main, home, top = header(home), bottom = footerHtml, extra = "", skip = "Skip to games" }) => template.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  const v = { title: esc(title), meta, main, extra, skip, header: top, footer: bottom, css: cssUrl, nojs: nojsUrl, js: jsUrl, fontDisplay: fontUrl.display, fontMono: fontUrl.mono }[k];
   if (v === undefined) fail(`template.html has an unknown slot {{${k}}}`);
   return v;
 });
@@ -355,7 +355,6 @@ pages.push({
     main: procsdf.main({ esc, picture, clip: clipData(paper) }),
     top: procsdf.header,
     bottom: procsdf.footer,
-    color: "#FAFAF6",
     skip: "Skip to the text",
     extra: paperExtra,
   }),
