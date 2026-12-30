@@ -1,5 +1,6 @@
-/* Studio.Kambli. One light theme by decision: concrete, ink and white labels; the colour comes from the games.
-   Spec: design/DIRECTIVES.md, with the owner decisions of 7 December 2026 (flat boxes, no blinking dot). */
+/* Studio.Kambli. One light theme by decision: paper white, ink and hairlines; the colour comes from the games.
+   Spec: design/DIRECTIVES.md, with the owner decisions of 7 December 2026 (flat boxes, no blinking dot) and of
+   30 December 2026 (white instead of concrete, thin lines, no shelves, no folder). */
 
 @font-face { font-family: "Dela Gothic One"; src: url("/fonts/dela-gothic-one.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Martian Mono"; src: url("/fonts/martian-mono.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-style: normal; font-display: swap; }
@@ -13,7 +14,7 @@
 
 :root {
   /* the seven frame tokens (spec 1.2); per-game colours are generated from the data */
-  --page: #D6D5CF;
+  --page: #FAFAF6;
   --label: #FAFAF6;
   --ink: #141414;
   --ink-soft: #4A4944;
@@ -57,7 +58,7 @@ kbd { font: inherit; }
 .dot { display: inline-block; width: 0.2em; height: 0.2em; margin: 0 0.045em; background: currentColor; }
 
 /* ---- header ---- */
-.top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 40px; padding: 20px var(--pad) 18px; border-bottom: 4px solid var(--ink); }
+.top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 40px; padding: 20px var(--pad) 18px; border-bottom: 1px solid var(--ink); }
 .top__line { max-width: 44ch; }
 .top__nav { display: flex; gap: 28px; }
 .top__nav a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font: 400 1.0625rem/1 var(--display); text-decoration: none; }
@@ -66,8 +67,8 @@ kbd { font: inherit; }
 .top__nav a:hover .top__word { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .top__n { position: relative; top: -0.45em; font: 500 var(--t-meta)/1 var(--mono); font-stretch: 80%; color: var(--ink-soft); }
 
-/* ---- boxes: a plain rectangle, the art inside a 4px ink border, standing on a board ---- */
-.box { position: relative; display: block; border: 4px solid var(--ink); background: var(--ink); color: inherit; text-decoration: none; }
+/* ---- boxes: a plain rectangle, the art inside a hairline ---- */
+.box { position: relative; display: block; border: 1px solid var(--ink); background: var(--ink); color: inherit; text-decoration: none; }
 .box img { width: 100%; }
 .sticker { position: absolute; left: 0; top: 0; z-index: 2; padding: 6px 10px; background: var(--ink); color: var(--label); font: 600 var(--t-micro)/1 var(--mono); font-stretch: 80%; }
 /* a clip sits over the still, invisible until its first frame plays; then it cuts in, with no fade */
@@ -78,7 +79,7 @@ kbd { font: inherit; }
 .is-playing .clipbar { display: block; }
 
 /* ---- buttons and links ---- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border: 3px solid var(--ink); background: var(--ink); color: var(--label); font: 400 1rem/1 var(--display); text-decoration: none; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border: 2px solid var(--ink); background: var(--ink); color: var(--label); font: 400 1rem/1 var(--display); text-decoration: none; white-space: nowrap; }
 .btn:active { transform: translateY(2px); }
 .btn--ghost { background: transparent; color: var(--ink); }
 .btn--big { max-width: 100%; min-height: 64px; padding: 10px 30px; gap: 14px; font-size: 1.375rem; line-height: 1.1; white-space: normal; text-wrap: balance; }
@@ -90,7 +91,7 @@ kbd { font: inherit; }
 .btn--big .ico--out { width: 14px; height: 14px; }
 .link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font: 500 var(--t-link)/1.2 var(--mono); font-stretch: 80%; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .link:hover, .link:focus-visible { text-decoration-thickness: 3px; }
-.key { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border: 2px solid var(--ink); background: var(--label); color: var(--ink); font: 500 var(--t-micro)/1 var(--mono); font-stretch: 80%; }
+.key { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid var(--ink); background: var(--label); color: var(--ink); font: 500 var(--t-micro)/1 var(--mono); font-stretch: 80%; }
 .key svg { width: 10px; height: 10px; fill: currentColor; }
 
 /* ---- credits: role column, then names; a name never breaks inside itself ---- */
@@ -103,8 +104,8 @@ kbd { font: inherit; }
 .credits dt { color: var(--ink-soft); }
 .name { white-space: nowrap; }
 
-/* ---- featured: the box on the top shelf, the back of the box beside it ---- */
-.feat { padding: 30px var(--pad) 0; border-bottom: 8px solid var(--ink); }
+/* ---- featured: the box, and the back of the box beside it ---- */
+.feat { padding: 36px var(--pad); border-bottom: 1px solid var(--ink); }
 /* The name is its own grid item, first in the slot. By default it sits beside the art, above the info, both at
    the foot of the art. From 901 to 1100 px (every game), and from 1101 to 1366 px for a game with back-of-box
    thumbnails, it sits over the art instead, so the art starts near the header rule. 900 and below: see there. */
@@ -112,7 +113,7 @@ kbd { font: inherit; }
 .feat__art { grid-column: 1; grid-row: 1 / span 2; }
 /* 66 px, or less where the info column is too narrow for the longest one-word name */
 .feat__title { grid-column: 2; grid-row: 1; font-size: min(4.125rem, 4.6vw); }
-.feat__info { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; padding-bottom: 26px; }
+.feat__info { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; }
 .feat__pitch { margin-top: 12px; max-width: 47ch; font-size: var(--t-pitch); line-height: 1.6; }
 @media (min-width: 901px) and (max-width: 1100px) {
   .feat__title { grid-column: 1; margin-bottom: 14px; font-size: min(4.125rem, 6.2vw); }
@@ -127,7 +128,7 @@ kbd { font: inherit; }
   .feat__game--back .feat__pitch { margin-top: 0; }
 }
 .back { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
-.back img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--ink); background: var(--ink); }
+.back img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--ink); background: var(--ink); }
 .back figcaption { margin-top: 6px; font-size: var(--t-micro); line-height: 1.4; }
 .back b { display: block; font-weight: 700; }
 .feat__tags { display: flex; flex-wrap: wrap; gap: 0 8px; margin-top: 16px; font-size: var(--t-meta); }
@@ -147,10 +148,10 @@ kbd { font: inherit; }
 
 /* ---- shelf head: name, filter, legend ---- */
 .shelf { padding: 0 var(--pad); overflow-x: clip; }
-.shelf__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 20px 0 22px; }
+.shelf__head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 28px 0 24px; }
 .shelf__head h2 { font-size: 2.5rem; }
-.filters { display: flex; padding-left: 3px; }
-.seg { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-left: -3px; padding: 0 18px; border: 3px solid var(--ink); background: transparent; font: 500 var(--t-body)/1 var(--mono); font-stretch: 80%; white-space: nowrap; }
+.filters { display: flex; padding-left: 1px; }
+.seg { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-left: -1px; padding: 0 18px; border: 1px solid var(--ink); background: transparent; font: 500 var(--t-body)/1 var(--mono); font-stretch: 80%; white-space: nowrap; }
 .seg__n { font-weight: 400; color: var(--ink-soft); }
 .seg[aria-pressed="true"] { background: var(--ink); color: var(--label); }
 .seg[aria-pressed="true"] .seg__n { color: var(--on-ink-soft); }
@@ -163,48 +164,43 @@ kbd { font: inherit; }
 .for-pad, [data-input="gamepad"] .for-keys { display: none; }
 [data-input="gamepad"] .for-pad { display: inline-flex; }
 
-/* ---- the shelf: one continuous 8px board per row, boxes on it, labels hanging under it (subgrid) ---- */
+/* ---- the shelf: a row of boxes with their labels under them, lined up across the row (subgrid) ---- */
 .shelf__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; row-gap: 0; }
-.entry { grid-row: span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 52px; }
+.entry { grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 52px; }
 .entry.is-feat { display: none; }
-.entry__body { grid-row: 1 / span 3; display: grid; grid-template-rows: subgrid; row-gap: 0; scroll-margin: 96px; }
-.entry__body::before { content: ""; grid-row: 2; height: 8px; margin-inline: -100vw; background: var(--ink); pointer-events: none; }
+.entry__body { grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; row-gap: 0; scroll-margin: 96px; }
 .stand { grid-row: 1; align-self: end; }
-.label { grid-row: 3; display: flex; flex-direction: column; gap: 9px; padding: 14px 16px 10px; background: var(--label); border: 2px solid var(--ink); border-top: 0; }
+.label { grid-row: 2; display: flex; flex-direction: column; gap: 9px; padding-top: 16px; }
 .label__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .label__title { font-size: 1.375rem; line-height: 1.1; }
 .label__players { font-size: var(--t-meta); font-weight: 700; white-space: nowrap; }
 .label__tags { font-size: var(--t-meta); color: var(--ink-soft); }
 .label__actions { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; margin-top: auto; padding-top: 6px; }
 .label__links { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.label :focus-visible { outline: 3px solid var(--label); outline-offset: 3px; }
+.label :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .band { display: none; }
 
-/* ---- active state: hover (mouse), keyboard focus, or gamepad focus. The label inverts, Play turns signal. ---- */
+/* ---- active state: hover (mouse), keyboard focus, or gamepad focus. The name is underlined, Play turns signal. ---- */
 @media (hover: hover) {
-  .entry__body:hover .label { background: var(--ink); color: var(--label); }
-  .entry__body:hover :is(.label__tags, .credits dt) { color: var(--on-ink-soft); }
+  .entry__body:hover .label__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
   :is(.entry__body, .feat__game):hover .btn:not(.btn--ghost) { background: var(--signal); border-color: var(--signal); color: var(--ink); }
-  .entry__body:hover .btn--ghost { border-color: var(--label); color: var(--label); }
-  .feat__game:hover .btn--ghost, .file:hover .btn--ghost, .btn--ghost:hover { background: var(--ink); color: var(--label); }
-  .entry__body:hover .btn--ghost:hover { background: transparent; }
+  .entry__body:hover .btn--ghost, .feat__game:hover .btn--ghost, .file:hover .btn--ghost, .btn--ghost:hover { background: var(--ink); color: var(--label); }
 }
-:is(.entry__body:has(:focus-visible), [data-input="gamepad"] .entry__body:has(:focus)) .label { background: var(--ink); color: var(--label); }
-:is(.entry__body:has(:focus-visible), [data-input="gamepad"] .entry__body:has(:focus)) :is(.label__tags, .credits dt) { color: var(--on-ink-soft); }
+:is(.entry__body:has(:focus-visible), [data-input="gamepad"] .entry__body:has(:focus)) .label__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 :is(.entry__body, .feat__game):is(:has(:focus-visible), [data-input="gamepad"] :has(:focus)) .btn:not(.btn--ghost) { background: var(--signal); border-color: var(--signal); color: var(--ink); }
-:is(.entry__body:has(:focus-visible), [data-input="gamepad"] .entry__body:has(:focus)) .btn--ghost { border-color: var(--label); color: var(--label); }
-:is(.feat__game, .file):is(:has(:focus-visible), [data-input="gamepad"] :has(:focus)) .btn--ghost { background: var(--ink); color: var(--label); }
+:is(.entry__body, .feat__game, .file):is(:has(:focus-visible), [data-input="gamepad"] :has(:focus)) .btn--ghost { background: var(--ink); color: var(--label); }
 /* the ring: 4px ink, 8px out from the whole entry; never shown for a mouse click */
 :is(.entry__body, .feat__game):has(:focus-visible),
 [data-input="gamepad"] :is(.entry__body, .feat__game):has(:focus) { outline: 4px solid var(--ink); outline-offset: 8px; }
-[data-input="gamepad"] .label :focus { outline: 3px solid var(--label); outline-offset: 3px; }
+[data-input="gamepad"] .label :focus { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* ---- tools: one wide tile each. All of it leads to the tool's own page, except the button that opens the tool. ---- */
-.tools { padding: 32px var(--pad) 0; }
+.tools { padding: 36px var(--pad) 0; }
 .tools h2 { margin-bottom: 22px; font-size: 2.5rem; }
-.tool { position: relative; display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); background: var(--label); border: 4px solid var(--ink); scroll-margin: 96px; }
-.tool .box { border-width: 0 4px 0 0; }
-.tool .box img { height: 100%; object-fit: cover; }
+.tool { position: relative; display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); border: 1px solid var(--ink); scroll-margin: 96px; }
+.tool .box { border-width: 0 1px 0 0; }
+.tool .box :is(picture, img) { height: 100%; }
+.tool .box img { object-fit: cover; }
 .tool__text { display: flex; flex-direction: column; padding: 28px 32px 32px; }
 .tool__text h3 { font-size: 2.5rem; }
 .tool__pitch { max-width: 36ch; margin: 14px 0 20px; font-size: var(--t-pitch); line-height: 1.6; }
@@ -220,39 +216,38 @@ kbd { font: inherit; }
 .tool:is(:has(:focus-visible), [data-input="gamepad"] :has(:focus)) .tool__open { background: var(--signal); border-color: var(--signal); color: var(--ink); }
 .tool:has(:focus-visible), [data-input="gamepad"] .tool:has(:focus) { outline: 4px solid var(--ink); outline-offset: 8px; }
 
-/* ---- experiments: a manila folder of files. No depth, no clips. ---- */
+/* ---- experiments: a table of files. No clips. ---- */
 .folder { padding: 84px var(--pad) 0; }
-.folder__tab { position: relative; z-index: 1; display: inline-flex; align-items: baseline; gap: 14px; margin-bottom: -4px; padding: 14px 18px 12px 24px; background: var(--manila); border: 0 solid var(--ink); border-width: 4px 0 0 4px; }
-.folder__tab::after { content: ""; position: absolute; left: 100%; top: -4px; bottom: 0; aspect-ratio: 1; background: var(--manila); border: 0 solid var(--ink); border-width: 4px 5.6px 0 0; transform-origin: 0 100%; transform: skewX(45deg); }
-.folder__tab h2 { position: relative; z-index: 1; font-size: 2rem; }
-.folder__count { position: relative; z-index: 1; font-size: var(--t-meta); color: var(--ink-soft); }
-.folder__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--manila); border: 4px solid var(--ink); }
-.file { display: grid; grid-template-columns: 172px minmax(0, 1fr); align-items: start; gap: 20px; padding: 24px; border-bottom: 2px solid var(--ink); scroll-margin: 96px; }
-.file:nth-child(odd) { border-right: 2px solid var(--ink); }
+.folder__tab { display: flex; align-items: baseline; gap: 14px; margin-bottom: 22px; }
+.folder__tab h2 { font-size: 2.5rem; }
+.folder__count { font-size: var(--t-meta); color: var(--ink-soft); }
+.folder__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.file { display: grid; grid-template-columns: 172px minmax(0, 1fr); align-items: start; gap: 20px; padding: 24px; border-bottom: 1px solid var(--ink); scroll-margin: 96px; }
+.file:nth-child(odd) { border-right: 1px solid var(--ink); }
 .file:last-child, .file:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
 .file:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
 .file__art a { display: block; }
-.file__art img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--ink); background: var(--ink); }
+.file__art img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--ink); background: var(--ink); }
 .file__text { display: flex; flex-direction: column; gap: 6px; min-width: 0; height: 100%; }
 .file__name { font-size: 1.25rem; line-height: 1.15; }
 .file__path { font-size: var(--t-micro); color: var(--ink-soft); overflow-wrap: anywhere; }
 .file__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: auto; padding-top: 4px; }
 .file:has(:focus-visible), [data-input="gamepad"] .file:has(:focus) { outline: 4px solid var(--ink); outline-offset: -8px; }
 
-/* ---- footer: the bottom shelf ---- */
-.foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; margin-top: 92px; padding: 30px var(--pad) 40px; border-top: 8px solid var(--ink); }
+/* ---- footer ---- */
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; margin-top: 92px; padding: 30px var(--pad) 40px; border-top: 1px solid var(--ink); }
 .foot .wm { --wm: 2.125rem; }
 .foot__note { max-width: 60ch; margin-top: 12px; font-size: var(--t-meta); color: var(--ink-soft); }
 .foot__main .link { margin-top: 2px; }
-.foot__links { display: flex; flex-wrap: wrap; padding: 0 3px 3px 0; }
-.foot__links a { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 64px; margin: 0 -3px -3px 0; padding: 8px 22px; border: 3px solid var(--ink); text-decoration: none; }
+.foot__links { display: flex; flex-wrap: wrap; padding: 0 1px 1px 0; }
+.foot__links a { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 64px; margin: 0 -1px -1px 0; padding: 8px 22px; border: 1px solid var(--ink); text-decoration: none; }
 .foot__links b { font: 400 1.0625rem/1 var(--display); }
 .foot__links span { font-size: var(--t-micro); color: var(--ink-soft); }
 .foot__links a:focus-visible { z-index: 1; }
 @media (hover: hover) {
   .foot__links a:hover { background: var(--ink); color: var(--label); }
   .foot__links a:hover span { color: var(--on-ink-soft); }
-  .seg:hover:not([aria-pressed="true"]) { background: var(--label); }
+  .seg:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 }
 
 /* ---- 404 ---- */
@@ -274,23 +269,22 @@ kbd { font: inherit; }
   .foot__links { justify-self: start; }
 }
 
-/* ---- 721 to 900: the featured slot stacks as on phones (2.2): art, board, name, pitch, Play, then the back
-   of the box, tags and credits. The folder is one column. ---- */
+/* ---- 721 to 900: the featured slot stacks as on phones (2.2): art, name, pitch, Play, then the back
+   of the box, tags and credits. The experiments are one column. ---- */
 @media (max-width: 900px) {
-  .feat { border-bottom-width: 4px; }
   .feat__game { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .feat__art { grid-column: 1; grid-row: 1; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); border-bottom: 8px solid var(--ink); }
+  .feat__art { grid-column: 1; grid-row: 1; }
   .feat__title { grid-column: 1; grid-row: 2; padding-top: 16px; font-size: 4.125rem; }
-  .feat__info { grid-column: 1; grid-row: 3; padding: 0 0 24px; }
+  .feat__info { grid-column: 1; grid-row: 3; }
   .feat__actions { order: 3; margin-top: 16px; }
   .back { order: 4; }
   .feat__tags { order: 5; }
   .feat .credits { order: 6; }
   .tool { grid-template-columns: minmax(0, 1fr); }
-  .tool .box { border-width: 0 0 4px; }
+  .tool .box { border-width: 0 0 1px; }
   .folder__body { grid-template-columns: minmax(0, 1fr); }
   .file:nth-child(odd) { border-right: 0; }
-  .file:nth-last-child(2):nth-child(odd) { border-bottom: 2px solid var(--ink); }
+  .file:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--ink); }
 }
 
 /* ---- 720 and below: the phone stack (spec 2.6). Bands for every game; the open one shows its full entry. ---- */
@@ -301,7 +295,7 @@ kbd { font: inherit; }
   .top__nav { display: none; }
 
   /* featured box as drawn for phones; shown only without JavaScript (nojs.css), where the stack is off */
-  .feat { display: none; padding-top: 16px; }
+  .feat { display: none; padding-block: 16px 24px; }
   .feat__title { font-size: 2.375rem; }
   .feat__pitch { margin-top: 8px; }
   .feat__actions { margin-top: 14px; }
@@ -316,10 +310,10 @@ kbd { font: inherit; }
   .seg__short { display: inline; }
 
   .shelf__grid { display: block; }
-  .shelf__grid::after { content: ""; display: block; height: 8px; margin: -4px -100vw 0; background: var(--ink); }
   .entry, .entry.is-feat { display: block; margin: 0; }
-  .entry__body { display: grid; grid-template-rows: auto auto auto; margin-top: -4px; }
+  .entry__body { display: grid; grid-template-rows: auto auto; margin-top: -1px; }
   .entry:not(.is-open) .entry__body { display: none; }
+  .label { padding-block: 16px 24px; }
   /* an open entry puts Play (and its links) straight after the blurb, before the tags and credits */
   .label__actions { grid-template-columns: minmax(0, 1fr); order: 1; margin-top: 0; padding-top: 2px; }
   .label__tags { order: 2; }
@@ -328,17 +322,17 @@ kbd { font: inherit; }
   .entry.is-feat .label .btn:not(.btn--ghost) { min-height: 60px; font-size: 1.375rem; }
 
   /* 56 px tall at rest; a name that needs two lines at a large text size makes the band grow, never clip */
-  .band { display: grid; grid-template-columns: minmax(0, 1fr) 52px; min-height: 56px; margin-top: -4px; border: 4px solid var(--ink); background: var(--band); color: var(--on-band); scroll-margin: 96px; container-type: inline-size; }
+  .band { display: grid; grid-template-columns: minmax(0, 1fr) 52px; min-height: 56px; margin-top: -1px; border: 1px solid var(--ink); background: var(--band); color: var(--on-band); scroll-margin: 96px; container-type: inline-size; }
   .entry.is-open .band { display: none; }
-  .entry.is-open + .entry .band { margin-top: -2px; }
-  .band__open { display: flex; align-items: center; min-width: 0; margin: -4px 0 -4px -4px; padding: 4px 0 4px 4px; border: 0; background: none; color: inherit; text-align: left; }
-  .band__slice { position: relative; flex: none; align-self: stretch; width: 72px; min-height: 48px; border-right: 4px solid var(--ink); background: var(--ink); }
+  .entry.is-open + .entry .band { margin-top: 0; }
+  .band__open { display: flex; align-items: center; min-width: 0; margin: -1px 0 -1px -1px; padding: 1px 0 1px 1px; border: 0; background: none; color: inherit; text-align: left; }
+  .band__slice { position: relative; flex: none; align-self: stretch; width: 72px; min-height: 48px; border-right: 1px solid var(--ink); background: var(--ink); }
   .band__slice img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .band__slice .px { image-rendering: pixelated; }
   /* display 21, eased down on narrow phones so the longest single word (SKYBONK!, about 6.8em) never breaks */
   .band__name { flex: 1 1 auto; min-width: 0; padding: 0 8px 0 14px; font: 400 max(0.875rem, min(1.3125rem, 16.4cqi - 34.75px))/1.05 var(--display); overflow-wrap: break-word; }
-  .band__chip { flex: none; margin-right: 10px; padding: 5px 7px; border: 2px solid var(--ink); background: var(--label); color: var(--ink); font: 600 var(--t-micro)/1 var(--mono); font-stretch: 80%; white-space: nowrap; }
-  .band__go { display: grid; place-items: center; margin: -4px -4px -4px 0; background: var(--ink); color: var(--label); }
+  .band__chip { flex: none; margin-right: 10px; padding: 5px 7px; border: 1px solid var(--ink); background: var(--label); color: var(--ink); font: 600 var(--t-micro)/1 var(--mono); font-stretch: 80%; white-space: nowrap; }
+  .band__go { display: grid; place-items: center; margin: -1px -1px -1px 0; background: var(--ink); color: var(--label); }
   .band__go .ico { width: 14px; height: 14px; }
   .band__go .ico--out { width: 13px; height: 13px; }
   .band__open:focus-visible { outline: none; }
@@ -354,6 +348,7 @@ kbd { font: inherit; }
   .tool__text h3 { font-size: 1.75rem; }
   .tool__actions .btn { min-height: 52px; }
   .folder { padding-top: 64px; }
+  .folder__tab { margin-bottom: 16px; }
   .folder__tab h2 { font-size: 1.625rem; }
   .folder__count { display: none; }
   .file { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 16px; }
@@ -377,10 +372,8 @@ kbd { font: inherit; }
   .band__slice { width: 56px; }
   .band__name { padding-left: 10px; font-size: max(0.875rem, min(1.3125rem, 16.4cqi - 31.6px)); }
   .band__chip { margin-right: 8px; padding: 4px 5px; }
-  .folder__tab { padding: 12px 14px 10px 18px; }
-  .folder__tab h2 { font-size: 1.375rem; }
 }
 
 @media (forced-colors: active) {
-  .entry__body::before, .shelf__grid::after, .dot { forced-color-adjust: none; background: CanvasText; }
+  .dot { forced-color-adjust: none; background: CanvasText; }
 }

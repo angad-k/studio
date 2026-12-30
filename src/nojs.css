@@ -9,6 +9,5 @@
   .entry { margin-bottom: 40px; }
   .entry:not(.is-open) .entry__body, .entry__body { display: grid; margin-top: 0; }
   .band { display: none !important; }
-  .shelf__grid::after { display: none; }
   .shelf__head h2 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; font-size: 2rem; }
 }
