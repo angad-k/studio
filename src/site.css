@@ -211,6 +211,8 @@ kbd { font: inherit; }
 .tool__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 24px; }
 .tool__actions .btn { flex: 1 1 auto; }
 .tool__more::after { content: ""; position: absolute; inset: 0; z-index: 3; }
+/* a pressed button moves, and anything that moves would hold its ::after to its own size: the click would miss the tile */
+.tool__more:active { transform: none; }
 .tool__open { position: relative; z-index: 4; }
 @media (hover: hover) {
   .tool:hover .tool__open { background: var(--signal); border-color: var(--signal); color: var(--ink); }
