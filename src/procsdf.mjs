@@ -1,6 +1,7 @@
 // The landing page of ProcSDF at /procsdf/: set like the thesis report it comes from, a title, an abstract and
-// numbered sections, figures and references. build.mjs passes in its helpers for pictures and escaping.
-import { tools } from "./content.mjs";
+// numbered sections, figures and references. The whole page is paper, so it has a small header and footer of its own.
+// build.mjs passes in its helpers for pictures and escaping.
+import { footer as elsewhere, site, tools } from "./content.mjs";
 
 const tool = tools.find((t) => t.id === "procsdf");
 const APP = `${tool.url}/`;
@@ -66,6 +67,10 @@ function marchFigure() {
 
 export const meta = { title: "ProcSDF \u2013 Studio.Kambli", description: tool.pitch, shareTitle: "ProcSDF", imageAlt: `ProcSDF: ${tool.shareLine}` };
 
+const ARROW = '<svg viewBox="0 0 16 10" aria-hidden="true" focusable="false"><path d="M15.5 5H1.5M5.5 1L1.5 5l4 4"/></svg>';
+export const header = `<header class="paper-top"><a href="/">${ARROW}${site.name}</a></header>`;
+export const footer = `<footer class="paper-foot"><nav aria-label="More"><a href="/">${site.name}</a>${elsewhere.map((f) => `<a href="${f.url}">${f.label}</a>`).join("")}<a href="${site.repo}">Source for this page</a></nav></footer>`;
+
 export function main({ esc, picture, clip }) {
   const march = marchFigure();
   const link = (url, text, cls = "") => `<a${cls ? ` class="${cls}"` : ""} href="${esc(url)}">${text}</a>`;
@@ -74,7 +79,7 @@ export function main({ esc, picture, clip }) {
   const row = (what, how, use) => `<tr><th scope="row">${what}</th><td>${how}</td><td>${use}</td></tr>`;
 
   return `<article class="paper" aria-labelledby="paper-title">
-<header class="paper__head"><h2 id="paper-title">ProcSDF: An Extensible <span class="name">Node-Based</span> Raymarching Playground</h2>
+<header class="paper__head"><h1 id="paper-title">ProcSDF: An Extensible <span class="name">Node-Based</span> Raymarching Playground</h1>
 <p class="paper__authors">${tool.credits[0].names.map((x) => `<span class="name">${esc(x)}</span>`).join(", ")}</p>
 <p class="paper__kind">A B.Tech thesis project that kept growing</p>
 <p class="paper__go"><a class="btn" href="${APP}">Open ProcSDF</a><a class="btn btn--ghost" href="${REPORT}">Read the report</a></p>
@@ -84,10 +89,10 @@ export function main({ esc, picture, clip }) {
 <p class="live__bar needs-js"><button type="button" id="hero-try" data-app="${APP}">Try it here</button><button type="button" id="hero-pause" hidden>Pause</button></p>
 ${caption(1, "Glass blobs that melt into each other. This loop was made with ProcSDF\u2019s own video export.")}</figure>
 
-<section class="paper__abstract" aria-labelledby="p-abstract"><h3 id="p-abstract">Abstract</h3>
+<section class="paper__abstract" aria-labelledby="p-abstract"><h2 id="p-abstract">Abstract</h2>
 <p>ProcSDF is a 3D editor that runs in your browser. You connect shapes as nodes, let them melt into each other, choose what they are made of, and set any number in motion. There are no polygons involved: a scene is one formula that says how far away the nearest surface is, and your graphics card turns that formula into a picture while you work.</p></section>
 
-<section aria-labelledby="p-use"><h3 id="p-use"><span>1</span>Using it</h3>
+<section aria-labelledby="p-use"><h2 id="p-use"><span>1</span>Using it</h2>
 <p>Every scene is built in the same three steps, shown in Figure 2. Add a few shapes. Join them with a node such as <i>Union</i>, and raise its <i>Blend</i> until they flow together. Then click the small wave next to any number, and that number starts to swing, spin, bounce or drift in a perfect loop.</p>
 <figure class="wide"><ul class="steps">${step(1, "a", "Three shapes")}${step(2, "b", "The same shapes, melted")}${step(3, "c", "A moment later, in motion")}</ul>
 ${caption(2, "From separate shapes to one that moves.")}</figure>
@@ -95,7 +100,7 @@ ${caption(2, "From separate shapes to one that moves.")}</figure>
 <figure class="wide">${picture("procsdf-editor", { sizes: "(max-width: 940px) 100vw, 876px" })}
 ${caption(3, "The editor, with the node selected that melts the ball into the box.")}</figure></section>
 
-<section aria-labelledby="p-how"><h3 id="p-how"><span>2</span>How it works</h3>
+<section aria-labelledby="p-how"><h2 id="p-how"><span>2</span>How it works</h2>
 <p>A signed distance function takes a point in space and returns the distance to the nearest surface. It is negative inside the shape. For a ball with its centre at <i>c</i> and radius <i>r</i>, it fits on one line ${cite("quilez")}:</p>
 <p class="formula"><span><i>d</i>(<i>p</i>) = |<i>p</i> \u2013 <i>c</i>| \u2013 <i>r</i></span><span>(1)</span></p>
 <p>Shapes are combined by combining their distances. The smaller of two distances gives both shapes together, and the larger one gives only the part they share:</p>
@@ -105,12 +110,12 @@ ${caption(3, "The editor, with the node selected that melts the ball into the bo
 <figure>${march.svg}
 ${caption(4, "One ray. Each circle is the distance to the nearest shape, and the next step ends on its edge.")}</figure></section>
 
-<section aria-labelledby="p-scenes"><h3 id="p-scenes"><span>3</span>Scenes</h3>
+<section aria-labelledby="p-scenes"><h2 id="p-scenes"><span>3</span>Scenes</h2>
 <p>Each picture in Figure 5 opens that scene in ProcSDF, ready to be taken apart.</p>
 <figure class="wide"><ul class="scenes">${SCENES.map((s) => `<li><a href="${APP}#s=${esc(s.link)}">${picture(s.art, { sizes: "(max-width: 520px) calc(100vw - 32px), (max-width: 940px) 47vw, 280px" })}<b>${esc(s.name)}</b></a><p>${esc(s.what)}</p></li>`).join("")}</ul>
 ${caption(5, "Six of the examples. The Mandelbulb brings its own code, so ProcSDF asks before it opens.")}</figure></section>
 
-<section aria-labelledby="p-out"><h3 id="p-out"><span>4</span>Taking it with you</h3>
+<section aria-labelledby="p-out"><h2 id="p-out"><span>4</span>Taking it with you</h2>
 <p>Nothing is uploaded, and there are no accounts. What you make leaves the browser in one of these forms:</p>
 <div class="paper__table"><table><caption><b>Table 1.</b> Ways to save a scene.</caption><thead><tr><th scope="col">What</th><th scope="col">Format</th><th scope="col">For</th></tr></thead><tbody>
 ${row("Link", "web address", "sending a scene to someone, who gets their own copy")}
@@ -121,12 +126,12 @@ ${row("Project", ".procsdf", "keeping it, however big it gets")}
 </tbody></table></div>
 <p>For 3D models, the formula has to become triangles after all. How that works, and why boxes keep their sharp edges, is written down separately ${cite("triangles")}.</p></section>
 
-<section aria-labelledby="p-story"><h3 id="p-story"><span>5</span>Where it comes from</h3>
+<section aria-labelledby="p-story"><h2 id="p-story"><span>5</span>Where it comes from</h2>
 <p>ProcSDF began as the B.Tech thesis project of Angad Kambli, Ayush Gupta and Shubham Bansode: a desktop app that turns node graphs into shaders, so that people can try raymarching without writing code. The report explains its design and how the shaders are generated ${cite("report")}.</p>
 <p>Angad has added a lot since then, including the version for the browser, light from a sun, motion, 3D text and the exports in Table 1. The thesis version has its own address, where it stays as it was ${cite("archive")}. The code of both is public ${cite("source")}.</p>
 <p class="paper__go"><a class="btn" href="${APP}">Open ProcSDF</a><a class="btn btn--ghost" href="${ARCHIVE}">Open the thesis version</a></p></section>
 
-<section class="refs" aria-labelledby="p-refs"><h3 id="p-refs">References</h3>
+<section class="refs" aria-labelledby="p-refs"><h2 id="p-refs">References</h2>
 <ol>${REFERENCES.map((r) => `<li id="ref-${r.id}">${r.text ? `${esc(r.text)} ` : ""}${link(r.url, `<i>${esc(r.title)}</i>`)}. ${esc(r.more)}</li>`).join("")}</ol></section>
 </article>`;
 }
